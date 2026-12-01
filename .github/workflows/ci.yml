@@ -89,6 +89,10 @@ jobs:
             echo "Angelegt: $DEVICE_TYPE auf $RUNTIME"
           fi
           echo "Simulator: $UDID"
+          # Fertig booten, bevor xcodebuild den ersten Test-Runner startet. Bootet xcodebuild das
+          # Gerät selbst, hängt der erste Runner gelegentlich ("test runner hung before
+          # establishing connection"), und sein Bundle fällt still aus dem Lauf.
+          xcrun simctl bootstatus "$UDID" -b
           xcodebuild test \
             -project Yuvomi.xcodeproj \
             -scheme Yuvomi \
