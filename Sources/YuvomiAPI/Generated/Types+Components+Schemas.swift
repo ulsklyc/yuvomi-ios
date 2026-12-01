@@ -39,6 +39,49 @@ extension Components {
             internal var params: Components.Schemas.ApiError.ParamsPayload?
             /// - Remark: Generated from `#/components/schemas/ApiError/storage_code`.
             internal var storageCode: Components.Schemas.DocumentStorageErrorCode?
+            /// - Remark: Generated from `#/components/schemas/ApiError/FieldsPayload`.
+            internal struct FieldsPayloadPayload: Codable, Hashable, Sendable {
+                /// Place and pointer, e.g. `body/title`, `query/limit`, `path/id`; for a missing property its name is appended. Cut to 120 characters.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ApiError/FieldsPayload/path`.
+                internal var path: Swift.String
+                /// The JSON Schema keyword that failed, e.g. `type`, `required`, `maxLength`, `enum`, `format`.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ApiError/FieldsPayload/rule`.
+                internal var rule: Swift.String
+                /// The documented `reason` of the operation for this rule, when its schema names one (annotation `x-reason`); absent otherwise.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ApiError/FieldsPayload/reason`.
+                internal var reason: Swift.String?
+                /// Creates a new `FieldsPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - path: Place and pointer, e.g. `body/title`, `query/limit`, `path/id`; for a missing property its name is appended. Cut to 120 characters.
+                ///   - rule: The JSON Schema keyword that failed, e.g. `type`, `required`, `maxLength`, `enum`, `format`.
+                ///   - reason: The documented `reason` of the operation for this rule, when its schema names one (annotation `x-reason`); absent otherwise.
+                internal init(
+                    path: Swift.String,
+                    rule: Swift.String,
+                    reason: Swift.String? = nil
+                ) {
+                    self.path = path
+                    self.rule = rule
+                    self.reason = reason
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case path
+                    case rule
+                    case reason
+                }
+            }
+            /// Only on a refusal against the schema of the operation: what the request got wrong, at most ten entries. The `reason` beside it is the first entry's own `reason`, or `"validation"` when that entry has none. Never carries a value of the request.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ApiError/fields`.
+            internal typealias FieldsPayload = [Components.Schemas.ApiError.FieldsPayloadPayload]
+            /// Only on a refusal against the schema of the operation: what the request got wrong, at most ten entries. The `reason` beside it is the first entry's own `reason`, or `"validation"` when that entry has none. Never carries a value of the request.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ApiError/fields`.
+            internal var fields: Components.Schemas.ApiError.FieldsPayload?
             /// Creates a new `ApiError`.
             ///
             /// - Parameters:
@@ -47,18 +90,21 @@ extension Components {
             ///   - reason:
             ///   - params: Only next to a `reason` whose cause carries a number (waste import and URL sources): the limit or status itself, e.g. `{ "limit_mb": 5 }`, so a client can put it into its own sentence instead of parsing `error`.
             ///   - storageCode:
+            ///   - fields: Only on a refusal against the schema of the operation: what the request got wrong, at most ten entries. The `reason` beside it is the first entry's own `reason`, or `"validation"` when that entry has none. Never carries a value of the request.
             internal init(
                 error: Swift.String? = nil,
                 code: Swift.Int? = nil,
                 reason: Swift.String? = nil,
                 params: Components.Schemas.ApiError.ParamsPayload? = nil,
-                storageCode: Components.Schemas.DocumentStorageErrorCode? = nil
+                storageCode: Components.Schemas.DocumentStorageErrorCode? = nil,
+                fields: Components.Schemas.ApiError.FieldsPayload? = nil
             ) {
                 self.error = error
                 self.code = code
                 self.reason = reason
                 self.params = params
                 self.storageCode = storageCode
+                self.fields = fields
             }
             internal enum CodingKeys: String, CodingKey {
                 case error
@@ -66,6 +112,7 @@ extension Components {
                 case reason
                 case params
                 case storageCode = "storage_code"
+                case fields
             }
         }
         /// A person assigned to a task or an event.
@@ -293,6 +340,10 @@ extension Components {
             internal var externalCalendarId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// The event status an ICS subscription, CalDAV or iCloud reports: `TENTATIVE`, `CONFIRMED` or `CANCELLED`, null when the provider sends none and for every other event. A `CANCELLED` event stays in the calendar answers but reminds no one and is left out of `GET /calendar/upcoming`, the dashboard and the countdowns.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/provider_status`.
+            internal var providerStatus: Swift.String?
             /// The ICS subscription the event came from.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/subscription_id`.
@@ -479,6 +530,7 @@ extension Components {
             ///   - externalSource: Where the event lives. `local` also for one sent to a provider that has not come back from the sync yet, and for an imported one.
             ///   - externalCalendarId:
             ///   - externalObjectUrl:
+            ///   - providerStatus: The event status an ICS subscription, CalDAV or iCloud reports: `TENTATIVE`, `CONFIRMED` or `CANCELLED`, null when the provider sends none and for every other event. A `CANCELLED` event stays in the calendar answers but reminds no one and is left out of `GET /calendar/upcoming`, the dashboard and the countdowns.
             ///   - subscriptionId: The ICS subscription the event came from.
             ///   - calendarRefId: The synced calendar the event came from.
             ///   - caldavAccountId:
@@ -551,6 +603,7 @@ extension Components {
                 externalSource: Swift.String? = nil,
                 externalCalendarId: Swift.String? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                providerStatus: Swift.String? = nil,
                 subscriptionId: Swift.Int? = nil,
                 calendarRefId: Swift.Int? = nil,
                 caldavAccountId: Swift.Int? = nil,
@@ -623,6 +676,7 @@ extension Components {
                 self.externalSource = externalSource
                 self.externalCalendarId = externalCalendarId
                 self.externalObjectUrl = externalObjectUrl
+                self.providerStatus = providerStatus
                 self.subscriptionId = subscriptionId
                 self.calendarRefId = calendarRefId
                 self.caldavAccountId = caldavAccountId
@@ -696,6 +750,7 @@ extension Components {
                 case externalSource = "external_source"
                 case externalCalendarId = "external_calendar_id"
                 case externalObjectUrl = "external_object_url"
+                case providerStatus = "provider_status"
                 case subscriptionId = "subscription_id"
                 case calendarRefId = "calendar_ref_id"
                 case caldavAccountId = "caldav_account_id"
@@ -3040,6 +3095,10 @@ extension Components {
             internal var externalAccountId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DashboardTask/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardTask/external_rrule`.
+            internal var externalRrule: Swift.String?
             /// The reminder list a local task is sent to.
             ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/target_caldav_account_id`.
@@ -3112,6 +3171,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalAccountId:
             ///   - externalObjectUrl:
+            ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
             ///   - targetCaldavListUrl:
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
@@ -3153,6 +3213,7 @@ extension Components {
                 externalUid: Swift.String? = nil,
                 externalAccountId: Swift.Int? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                externalRrule: Swift.String? = nil,
                 targetCaldavAccountId: Swift.Int? = nil,
                 targetCaldavListUrl: Swift.String? = nil,
                 outboundDirty: Swift.Int? = nil,
@@ -3194,6 +3255,7 @@ extension Components {
                 self.externalUid = externalUid
                 self.externalAccountId = externalAccountId
                 self.externalObjectUrl = externalObjectUrl
+                self.externalRrule = externalRrule
                 self.targetCaldavAccountId = targetCaldavAccountId
                 self.targetCaldavListUrl = targetCaldavListUrl
                 self.outboundDirty = outboundDirty
@@ -3236,6 +3298,7 @@ extension Components {
                 case externalUid = "external_uid"
                 case externalAccountId = "external_account_id"
                 case externalObjectUrl = "external_object_url"
+                case externalRrule = "external_rrule"
                 case targetCaldavAccountId = "target_caldav_account_id"
                 case targetCaldavListUrl = "target_caldav_list_url"
                 case outboundDirty = "outbound_dirty"
@@ -3670,13 +3733,15 @@ extension Components {
         internal struct LoginRequest: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/LoginRequest/username`.
             internal var username: Swift.String
+            /// An empty username or password is refused with 400 as well.
+            ///
             /// - Remark: Generated from `#/components/schemas/LoginRequest/password`.
             internal var password: Swift.String
             /// Creates a new `LoginRequest`.
             ///
             /// - Parameters:
             ///   - username:
-            ///   - password:
+            ///   - password: An empty username or password is refused with 400 as well.
             internal init(
                 username: Swift.String,
                 password: Swift.String
@@ -3868,6 +3933,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/OidcConfigResponse/enabled`.
             internal var enabled: Swift.Bool
+            /// Which source is behind the SSO button: a generic OIDC provider, Home Assistant, or null without SSO.
+            ///
+            /// - Remark: Generated from `#/components/schemas/OidcConfigResponse/provider`.
+            internal var provider: Swift.String?
             /// - Remark: Generated from `#/components/schemas/OidcConfigResponse/password_login_enabled`.
             internal var passwordLoginEnabled: Swift.Bool
             /// True only where password login is off and split-expense guests exist, who are exempt from the switch.
@@ -3878,19 +3947,23 @@ extension Components {
             ///
             /// - Parameters:
             ///   - enabled: OIDC is configured and enabled.
+            ///   - provider: Which source is behind the SSO button: a generic OIDC provider, Home Assistant, or null without SSO.
             ///   - passwordLoginEnabled:
             ///   - guestPasswordLoginEnabled: True only where password login is off and split-expense guests exist, who are exempt from the switch.
             internal init(
                 enabled: Swift.Bool,
+                provider: Swift.String? = nil,
                 passwordLoginEnabled: Swift.Bool,
                 guestPasswordLoginEnabled: Swift.Bool
             ) {
                 self.enabled = enabled
+                self.provider = provider
                 self.passwordLoginEnabled = passwordLoginEnabled
                 self.guestPasswordLoginEnabled = guestPasswordLoginEnabled
             }
             internal enum CodingKeys: String, CodingKey {
                 case enabled
+                case provider
                 case passwordLoginEnabled = "password_login_enabled"
                 case guestPasswordLoginEnabled = "guest_password_login_enabled"
             }
@@ -4177,6 +4250,8 @@ extension Components {
                 case createdAt = "created_at"
             }
         }
+        /// Fields the schema does not name are ignored.
+        ///
         /// - Remark: Generated from `#/components/schemas/ShoppingCheckedDeleteInput`.
         internal struct ShoppingCheckedDeleteInput: Codable, Hashable, Sendable {
             /// Leaving the field out means every checked item. An empty array is refused with 400, not read as "all of them".
@@ -4427,9 +4502,11 @@ extension Components {
                 case seenOnServer = "seen_on_server"
             }
         }
+        /// Fields the schema does not name are ignored. Lengths are counted by the route after trimming: `name` up to 200 characters, `quantity` 100, `notes` 5000, `url` 2000.
+        ///
         /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput`.
         internal struct ShoppingItemCreateInput: Codable, Hashable, Sendable {
-            /// Trimmed before it is stored.
+            /// Trimmed before it is stored; empty after trimming is the route's 400.
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/name`.
             internal var name: Swift.String
@@ -4437,24 +4514,24 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/quantity`.
             internal var quantity: Swift.String?
-            /// The name of an existing category, otherwise 400. Without it, `Sonstiges` while the household has that category, else the last one in shop order.
+            /// The name of an existing category, otherwise 400. Without it (or `null`, `""`), `Sonstiges` while the household has that category, else the last one in shop order.
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/category`.
             internal var category: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/notes`.
             internal var notes: Swift.String?
-            /// http or https only.
+            /// http or https only, checked by the route after trimming; `null` or `""` means none.
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/url`.
             internal var url: Swift.String?
             /// Creates a new `ShoppingItemCreateInput`.
             ///
             /// - Parameters:
-            ///   - name: Trimmed before it is stored.
+            ///   - name: Trimmed before it is stored; empty after trimming is the route's 400.
             ///   - quantity: Free text. Empty means none.
-            ///   - category: The name of an existing category, otherwise 400. Without it, `Sonstiges` while the household has that category, else the last one in shop order.
+            ///   - category: The name of an existing category, otherwise 400. Without it (or `null`, `""`), `Sonstiges` while the household has that category, else the last one in shop order.
             ///   - notes:
-            ///   - url: http or https only.
+            ///   - url: http or https only, checked by the route after trimming; `null` or `""` means none.
             internal init(
                 name: Swift.String,
                 quantity: Swift.String? = nil,
@@ -4541,7 +4618,7 @@ extension Components {
                 case listChange = "list_change"
             }
         }
-        /// Every field is optional, and one that is not sent stays as it is. `name` and `quantity` have the limits of `ShoppingItemCreateInput`.
+        /// Every field is optional, and one that is not sent stays as it is. Fields the schema does not name are ignored. `name`, `quantity`, `notes` and `url` have the limits of `ShoppingItemCreateInput`.
         ///
         /// - Remark: Generated from `#/components/schemas/ShoppingItemUpdateInput`.
         internal typealias ShoppingItemUpdateInput = YuvomiAPI.ShoppingItemUpdateInput
@@ -4654,16 +4731,18 @@ extension Components {
                 case after
             }
         }
+        /// Fields the schema does not name are ignored.
+        ///
         /// - Remark: Generated from `#/components/schemas/ShoppingListCreateInput`.
         internal struct ShoppingListCreateInput: Codable, Hashable, Sendable {
-            /// Trimmed before it is stored.
+            /// Trimmed before it is stored; empty after trimming or longer than 200 characters is the route's 400.
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingListCreateInput/name`.
             internal var name: Swift.String
             /// Creates a new `ShoppingListCreateInput`.
             ///
             /// - Parameters:
-            ///   - name: Trimmed before it is stored.
+            ///   - name: Trimmed before it is stored; empty after trimming or longer than 200 characters is the route's 400.
             internal init(name: Swift.String) {
                 self.name = name
             }
@@ -5111,6 +5190,10 @@ extension Components {
             internal var externalAccountId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/Task/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/external_rrule`.
+            internal var externalRrule: Swift.String?
             /// The reminder list a local task is sent to.
             ///
             /// - Remark: Generated from `#/components/schemas/Task/target_caldav_account_id`.
@@ -5199,6 +5282,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalAccountId:
             ///   - externalObjectUrl:
+            ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
             ///   - targetCaldavListUrl:
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
@@ -5244,6 +5328,7 @@ extension Components {
                 externalUid: Swift.String? = nil,
                 externalAccountId: Swift.Int? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                externalRrule: Swift.String? = nil,
                 targetCaldavAccountId: Swift.Int? = nil,
                 targetCaldavListUrl: Swift.String? = nil,
                 outboundDirty: Swift.Int? = nil,
@@ -5289,6 +5374,7 @@ extension Components {
                 self.externalUid = externalUid
                 self.externalAccountId = externalAccountId
                 self.externalObjectUrl = externalObjectUrl
+                self.externalRrule = externalRrule
                 self.targetCaldavAccountId = targetCaldavAccountId
                 self.targetCaldavListUrl = targetCaldavListUrl
                 self.outboundDirty = outboundDirty
@@ -5335,6 +5421,7 @@ extension Components {
                 case externalUid = "external_uid"
                 case externalAccountId = "external_account_id"
                 case externalObjectUrl = "external_object_url"
+                case externalRrule = "external_rrule"
                 case targetCaldavAccountId = "target_caldav_account_id"
                 case targetCaldavListUrl = "target_caldav_list_url"
                 case outboundDirty = "outbound_dirty"
@@ -5566,6 +5653,10 @@ extension Components {
             internal var externalAccountId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TaskDetail/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/external_rrule`.
+            internal var externalRrule: Swift.String?
             /// The reminder list a local task is sent to.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/target_caldav_account_id`.
@@ -5664,6 +5755,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalAccountId:
             ///   - externalObjectUrl:
+            ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
             ///   - targetCaldavListUrl:
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
@@ -5712,6 +5804,7 @@ extension Components {
                 externalUid: Swift.String? = nil,
                 externalAccountId: Swift.Int? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                externalRrule: Swift.String? = nil,
                 targetCaldavAccountId: Swift.Int? = nil,
                 targetCaldavListUrl: Swift.String? = nil,
                 outboundDirty: Swift.Int? = nil,
@@ -5760,6 +5853,7 @@ extension Components {
                 self.externalUid = externalUid
                 self.externalAccountId = externalAccountId
                 self.externalObjectUrl = externalObjectUrl
+                self.externalRrule = externalRrule
                 self.targetCaldavAccountId = targetCaldavAccountId
                 self.targetCaldavListUrl = targetCaldavListUrl
                 self.outboundDirty = outboundDirty
@@ -5809,6 +5903,7 @@ extension Components {
                 case externalUid = "external_uid"
                 case externalAccountId = "external_account_id"
                 case externalObjectUrl = "external_object_url"
+                case externalRrule = "external_rrule"
                 case targetCaldavAccountId = "target_caldav_account_id"
                 case targetCaldavListUrl = "target_caldav_list_url"
                 case outboundDirty = "outbound_dirty"
@@ -6007,6 +6102,10 @@ extension Components {
             internal var externalAccountId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TaskListItem/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/external_rrule`.
+            internal var externalRrule: Swift.String?
             /// The reminder list a local task is sent to.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/target_caldav_account_id`.
@@ -6105,6 +6204,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalAccountId:
             ///   - externalObjectUrl:
+            ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
             ///   - targetCaldavListUrl:
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
@@ -6154,6 +6254,7 @@ extension Components {
                 externalUid: Swift.String? = nil,
                 externalAccountId: Swift.Int? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                externalRrule: Swift.String? = nil,
                 targetCaldavAccountId: Swift.Int? = nil,
                 targetCaldavListUrl: Swift.String? = nil,
                 outboundDirty: Swift.Int? = nil,
@@ -6203,6 +6304,7 @@ extension Components {
                 self.externalUid = externalUid
                 self.externalAccountId = externalAccountId
                 self.externalObjectUrl = externalObjectUrl
+                self.externalRrule = externalRrule
                 self.targetCaldavAccountId = targetCaldavAccountId
                 self.targetCaldavListUrl = targetCaldavListUrl
                 self.outboundDirty = outboundDirty
@@ -6253,6 +6355,7 @@ extension Components {
                 case externalUid = "external_uid"
                 case externalAccountId = "external_account_id"
                 case externalObjectUrl = "external_object_url"
+                case externalRrule = "external_rrule"
                 case targetCaldavAccountId = "target_caldav_account_id"
                 case targetCaldavListUrl = "target_caldav_list_url"
                 case outboundDirty = "outbound_dirty"
@@ -6654,6 +6757,10 @@ extension Components {
             internal var externalAccountId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/external_object_url`.
             internal var externalObjectUrl: Swift.String?
+            /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/external_rrule`.
+            internal var externalRrule: Swift.String?
             /// The reminder list a local task is sent to.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/target_caldav_account_id`.
@@ -6748,6 +6855,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalAccountId:
             ///   - externalObjectUrl:
+            ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
             ///   - targetCaldavListUrl:
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
@@ -6795,6 +6903,7 @@ extension Components {
                 externalUid: Swift.String? = nil,
                 externalAccountId: Swift.Int? = nil,
                 externalObjectUrl: Swift.String? = nil,
+                externalRrule: Swift.String? = nil,
                 targetCaldavAccountId: Swift.Int? = nil,
                 targetCaldavListUrl: Swift.String? = nil,
                 outboundDirty: Swift.Int? = nil,
@@ -6842,6 +6951,7 @@ extension Components {
                 self.externalUid = externalUid
                 self.externalAccountId = externalAccountId
                 self.externalObjectUrl = externalObjectUrl
+                self.externalRrule = externalRrule
                 self.targetCaldavAccountId = targetCaldavAccountId
                 self.targetCaldavListUrl = targetCaldavListUrl
                 self.outboundDirty = outboundDirty
@@ -6890,6 +7000,7 @@ extension Components {
                 case externalUid = "external_uid"
                 case externalAccountId = "external_account_id"
                 case externalObjectUrl = "external_object_url"
+                case externalRrule = "external_rrule"
                 case targetCaldavAccountId = "target_caldav_account_id"
                 case targetCaldavListUrl = "target_caldav_list_url"
                 case outboundDirty = "outbound_dirty"
@@ -7254,6 +7365,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/User/sso_only`.
             internal var ssoOnly: Swift.Bool?
+            /// Only present for administrators (GET /auth/users and the create/update responses), and only set while sign-in with Home Assistant is active: the Home Assistant user this account is bound to.
+            ///
+            /// - Remark: Generated from `#/components/schemas/User/homeassistant_user_id`.
+            internal var homeassistantUserId: Swift.String?
             /// Position in the household member order, or null: for a member that has not been placed, and for every account that is no household member (staff, guest, deactivated).
             ///
             /// - Remark: Generated from `#/components/schemas/User/sort_order`.
@@ -7282,6 +7397,7 @@ extension Components {
             ///   - birthYearUnknown: Only day and month of `birth_date` are known (#2095); the server then stores the placeholder year 2000 whatever year is sent. Without it, the stored flag only goes when a different date arrives.
             ///   - onboardingPending: Whether this account still needs the onboarding walkthrough. Derived from the account, not from the browser, so a new device does not repeat it. POST /auth/onboarding-seen clears it.
             ///   - ssoOnly: Only present on GET /auth/users for administrators, and on GET /auth/me about the own account: the account carries no password and can only be entered through SSO.
+            ///   - homeassistantUserId: Only present for administrators (GET /auth/users and the create/update responses), and only set while sign-in with Home Assistant is active: the Home Assistant user this account is bound to.
             ///   - sortOrder: Position in the household member order, or null: for a member that has not been placed, and for every account that is no household member (staff, guest, deactivated).
             ///   - isHouseholdMember: Whether the account is a household member - the accounts GET /family/members lists and the only ones the member order takes.
             internal init(
@@ -7302,6 +7418,7 @@ extension Components {
                 birthYearUnknown: Swift.Bool? = nil,
                 onboardingPending: Swift.Bool? = nil,
                 ssoOnly: Swift.Bool? = nil,
+                homeassistantUserId: Swift.String? = nil,
                 sortOrder: Swift.Int? = nil,
                 isHouseholdMember: Swift.Bool? = nil
             ) {
@@ -7322,6 +7439,7 @@ extension Components {
                 self.birthYearUnknown = birthYearUnknown
                 self.onboardingPending = onboardingPending
                 self.ssoOnly = ssoOnly
+                self.homeassistantUserId = homeassistantUserId
                 self.sortOrder = sortOrder
                 self.isHouseholdMember = isHouseholdMember
             }
@@ -7343,6 +7461,7 @@ extension Components {
                 case birthYearUnknown = "birth_year_unknown"
                 case onboardingPending = "onboarding_pending"
                 case ssoOnly = "sso_only"
+                case homeassistantUserId = "homeassistant_user_id"
                 case sortOrder = "sort_order"
                 case isHouseholdMember = "is_household_member"
             }
