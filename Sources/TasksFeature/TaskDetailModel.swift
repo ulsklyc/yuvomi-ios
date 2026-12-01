@@ -200,9 +200,14 @@ public final class TaskDetailModel {
         }
     }
 
-    /// Laufende und seit `mark` bestätigte Statuswechsel und Löschungen über eine Antwort legen,
-    /// deren Anfrage bei `mark` begann.
+    /// Seit `mark` angelegte Unteraufgaben, laufende und seit `mark` bestätigte Statuswechsel und
+    /// Löschungen über eine Antwort legen, deren Anfrage bei `mark` begann. Erst die Zugänge,
+    /// damit Status und Löschung auch für sie gelten (Issue #37).
     private func overlaid(_ task: inout TaskDetail, since mark: Int) {
+        for subtask in overlay.added(to: taskID, since: mark)
+        where !task.subtasks.contains(where: { $0.id == subtask.id }) {
+            task.subtasks.append(subtask)
+        }
         for (id, status) in overlay.statuses(since: mark) { Self.set(id, to: status, in: &task) }
         let gone = overlay.gone(since: mark)
         task.subtasks.removeAll { gone.contains($0.id) }
@@ -379,6 +384,9 @@ public final class TaskDetailModel {
         do throws(APIError) {
             let subtask = try await editor.create(subtaskDraft, parent: taskID, idempotencyKey: key)
             subtaskKey.reset()
+            // Auch eine Antwort, deren Anfrage davor begann (Sichern im Formular, ein zweites
+            // Detail derselben Aufgabe), behält die neue Zeile (Issue #37).
+            overlay.markAdded(subtask, to: taskID)
             // Nur leeren, wenn die Person währenddessen nichts Neues getippt hat.
             if newSubtaskTitle == title { newSubtaskTitle = "" }
             // Ein Laden, das davor begann, kennt die neue Unteraufgabe nicht.

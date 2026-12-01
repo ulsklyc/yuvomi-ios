@@ -21,6 +21,9 @@ final class StatusOverlay {
     /// Aufgaben und Unteraufgaben, die beim Schreiben mit 404 antworteten, mit derselben Zählung.
     /// Ein Laden, das davor begann, kennt sie noch (Issue #24).
     @ObservationIgnored private var removed: [(seq: Int, id: Int)] = []
+    /// Unteraufgaben, die der Server angelegt hat, mit derselben Zählung. Eine Antwort, deren
+    /// Anfrage davor begann, kennt sie noch nicht (Issue #37).
+    @ObservationIgnored private var added: [(seq: Int, parent: Int, subtask: TaskSummary)] = []
     @ObservationIgnored private var seq = 0
 
     /// So viele bestätigte Wechsel bleiben im Journal. Ein Laden, während dessen mehr Wechsel
@@ -64,6 +67,19 @@ final class StatusOverlay {
         seq += 1
         removed.append((seq, id))
         if removed.count > Self.kept { removed.removeFirst(removed.count - Self.kept) }
+    }
+
+    /// Der Server hat die Unteraufgabe unter `parent` angelegt.
+    func markAdded(_ subtask: TaskSummary, to parent: Int) {
+        seq += 1
+        added.append((seq, parent, subtask))
+        if added.count > Self.kept { added.removeFirst(added.count - Self.kept) }
+    }
+
+    /// Was einer Antwort für `parent`, deren Anfrage bei `mark` begann, an Unteraufgaben noch
+    /// fehlen kann, in der Reihenfolge des Anlegens.
+    func added(to parent: Int, since mark: Int) -> [TaskSummary] {
+        added.filter { $0.seq > mark && $0.parent == parent }.map(\.subtask)
     }
 
     /// Was eine Antwort, deren Anfrage bei `mark` begann, noch zeigt, obwohl es weg ist.
