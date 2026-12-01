@@ -78,20 +78,28 @@ jobs:
         run: |
           CURRENT=$(node -p 'require("./Spec/openapi.json").info.version')
           if [ "v$CURRENT" = "$TAG" ]; then
-            echo "Spec/openapi.json steht schon auf $TAG."
+            echo "::notice::Spec/openapi.json steht schon auf $TAG."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "spec-update/$TAG" --state open --json number -q length)
           if [ "$OPEN" != "0" ]; then
-            echo "Es gibt schon einen offenen PR von spec-update/$TAG."
+            echo "::notice::Es gibt schon einen offenen PR von spec-update/$TAG."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if gh api "repos/$GITHUB_REPOSITORY/branches/spec-update/$TAG" --silent 2>/dev/null; then
-            echo "Der Branch spec-update/$TAG existiert schon (PR geschlossen?). Erst den Branch löschen."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
+            # Offene PRs sind oben schon raus: jeder weitere war geschlossen oder gemergt, also eine
+            # Absage oder erledigt. Nicht jeden Tag neu öffnen.
+            EARLIER=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "spec-update/$TAG" --state all --json number -q length)
+            if [ "$EARLIER" != "0" ]; then
+              echo "::notice::Der PR von spec-update/$TAG wurde geschlossen. Für einen neuen Versuch den Branch löschen."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # Branch ohne PR: Rest eines Laufs, dessen Push klappte und dessen PR scheiterte.
+            # Der Branch gehört diesem Workflow, open-pr überschreibt ihn.
+            echo "::notice::Branch spec-update/$TAG ohne PR, wird neu erzeugt."
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
           echo "Spec $CURRENT -> $TAG"
@@ -272,7 +280,9 @@ jobs:
           Sources/YuvomiAPI/Generated per scripts/generate-api.sh daraus. Erzeugt vom
           Workflow Spec-Update; inhaltlich nur Generator-Ausgabe.
           EOF
-          git push -u origin "$BRANCH"
+          # Force: spec-update/<tag> gehört diesem Workflow (siehe "Schon erledigt?"). Ein
+          # Rest aus einem gescheiterten Lauf ohne PR wird ersetzt, nicht fortgeführt.
+          git push --force -u origin "$BRANCH"
 
       - name: PR öffnen
         run: |
