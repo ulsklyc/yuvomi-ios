@@ -55,7 +55,8 @@ import YuvomiFixtures
 
     @Test func reminders() async throws {
         let now = Date()
-        _ = try await client.listUpcomingReminders(query: .init(from: now, to: now.addingTimeInterval(14 * 86_400))).ok.body.json
+        let window = (now.formatted(.iso8601), now.addingTimeInterval(14 * 86_400).formatted(.iso8601))
+        _ = try await client.listUpcomingReminders(query: .init(from: window.0, to: window.1)).ok.body.json
         _ = try await client.listPendingReminders().ok.body.json
     }
 
