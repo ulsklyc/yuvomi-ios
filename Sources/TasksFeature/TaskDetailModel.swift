@@ -69,8 +69,8 @@ public final class TaskDetailModel {
     public private(set) var isAddingSubtask = false
     /// Unteraufgaben, deren Löschen gerade läuft.
     public private(set) var deletingSubtasks: Set<Int> = []
-    /// Wie im Formular (Q14): Derselbe Titel schickt denselben Schlüssel wieder.
-    @ObservationIgnored private var subtaskKey = RetryKey<String>()
+    /// Wie im Formular (Q14): Derselbe Body (getrimmter Titel) schickt denselben Schlüssel wieder.
+    @ObservationIgnored private var subtaskKey = RetryKey<TaskChanges>()
 
     /// Unteraufgaben gibt es nur, wo die Aufgabe sich ändern lässt (Q7).
     public var canAddSubtask: Bool {
@@ -200,9 +200,14 @@ public final class TaskDetailModel {
         }
     }
 
-    /// Laufende und seit `mark` bestätigte Statuswechsel und Löschungen über eine Antwort legen,
-    /// deren Anfrage bei `mark` begann.
+    /// Seit `mark` angelegte Unteraufgaben, laufende und seit `mark` bestätigte Statuswechsel und
+    /// Löschungen über eine Antwort legen, deren Anfrage bei `mark` begann. Erst die Zugänge,
+    /// damit Status und Löschung auch für sie gelten (Issue #37).
     private func overlaid(_ task: inout TaskDetail, since mark: Int) {
+        for subtask in overlay.added(to: taskID, since: mark)
+        where !task.subtasks.contains(where: { $0.id == subtask.id }) {
+            task.subtasks.append(subtask)
+        }
         for (id, status) in overlay.statuses(since: mark) { Self.set(id, to: status, in: &task) }
         let gone = overlay.gone(since: mark)
         task.subtasks.removeAll { gone.contains($0.id) }
@@ -372,13 +377,20 @@ public final class TaskDetailModel {
     public func addSubtask() async {
         guard canAddSubtask else { return }
         let title = newSubtaskTitle
-        let key = subtaskKey.key(for: title)
+        let draft = subtaskDraft
+        // Der Schlüssel folgt dem Body, den der Adapter schickt, nicht der rohen Eingabe: Leerraum
+        // am Rand ändert die Anfrage nicht und darf keinen neuen Schlüssel geben (Issue #38).
+        // `title` dient nur dem Vergleich, ob das Feld sich leeren darf.
+        let key = subtaskKey.key(for: draft.changes(from: TaskDraft()))
         isAddingSubtask = true
         notice = nil
         defer { isAddingSubtask = false }
         do throws(APIError) {
-            let subtask = try await editor.create(subtaskDraft, parent: taskID, idempotencyKey: key)
+            let subtask = try await editor.create(draft, parent: taskID, idempotencyKey: key)
             subtaskKey.reset()
+            // Auch eine Antwort, deren Anfrage davor begann (Sichern im Formular, ein zweites
+            // Detail derselben Aufgabe), behält die neue Zeile (Issue #37).
+            overlay.markAdded(subtask, to: taskID)
             // Nur leeren, wenn die Person währenddessen nichts Neues getippt hat.
             if newSubtaskTitle == title { newSubtaskTitle = "" }
             // Ein Laden, das davor begann, kennt die neue Unteraufgabe nicht.

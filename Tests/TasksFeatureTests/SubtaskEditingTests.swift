@@ -79,6 +79,22 @@ import YuvomiCore
         #expect(keys[3] != keys[4])
     }
 
+    /// Issue #38: Der Schlüssel folgt dem, was der Server bekommt. Der Body trägt den getrimmten
+    /// Titel, also ändert Leerraum am Rand den Schlüssel nicht, sonst legte ein Wiederholen
+    /// doppelt an.
+    @Test func whitespaceAtTheEdgesKeepsTheKey() async {
+        let detail = await loadedDetail()
+        editor.created.withLock { $0 = .failure(.unreachable) }
+        detail.newSubtaskTitle = "Buy snacks"
+        await detail.addSubtask()
+        detail.newSubtaskTitle = "  Buy snacks \n"
+        await detail.addSubtask()
+
+        let keys = editor.creates.withLock { $0.map(\.key) }
+        #expect(keys.count == 2)
+        #expect(keys[0] == keys[1])
+    }
+
     /// Q4: Bei einem Fehler bleibt die Eingabe stehen, der Hinweis steht im Detail.
     @Test func aFailureKeepsTheTitle() async {
         let detail = await loadedDetail()
@@ -221,6 +237,65 @@ import YuvomiCore
         await adding.value
 
         #expect(subtasks(detail) == [25, 27])
+    }
+
+    /// Issue #37: Das Formular ging auf, während das Anlegen lief. Die Antwort aufs Sichern zeigt
+    /// den Stand von davor und kommt erst nach der neuen Zeile an: Sie nimmt sie nicht wieder weg.
+    @Test func anOlderSaveKeepsTheNewSubtask() async {
+        let detail = await loadedDetail()
+        editor.gate.close()
+        detail.newSubtaskTitle = "Buy snacks"
+        let adding = Task { await detail.addSubtask() }
+        await editor.gate.untilWaiting()
+        detail.startEditing()
+        editor.gate.open()
+        await adding.value
+        #expect(subtasks(detail) == [25, 27])
+
+        detail.form?.draft.title = "Pack for the trip"
+        await detail.form?.save()
+
+        #expect(subtasks(detail) == [25, 27])
+        guard case .loaded(let task) = detail.state else { Issue.record("nicht geladen"); return }
+        #expect(task.title == "Pack for the trip")
+    }
+
+    /// Kennt die Antwort aufs Sichern die neue Unteraufgabe schon, steht sie nur einmal da.
+    @Test func aSaveThatKnowsTheSubtaskKeepsOneRow() async {
+        let detail = await loadedDetail()
+        editor.gate.close()
+        detail.newSubtaskTitle = "Buy snacks"
+        let adding = Task { await detail.addSubtask() }
+        await editor.gate.untilWaiting()
+        detail.startEditing()
+        editor.gate.open()
+        await adding.value
+        var known = packing
+        known.subtasks.append(task(27))
+        editor.updated.withLock { $0 = .success(known) }
+
+        detail.form?.draft.title = "Pack for the trip"
+        await detail.form?.save()
+
+        #expect(subtasks(detail) == [25, 27])
+    }
+
+    /// Angelegt und gleich wieder gelöscht: Eine ältere Antwort bringt sie nicht zurück.
+    @Test func anOlderSaveDoesNotReviveADeletedNewSubtask() async {
+        let detail = await loadedDetail()
+        editor.gate.close()
+        detail.newSubtaskTitle = "Buy snacks"
+        let adding = Task { await detail.addSubtask() }
+        await editor.gate.untilWaiting()
+        detail.startEditing()
+        editor.gate.open()
+        await adding.value
+        await detail.deleteSubtask(27)
+
+        detail.form?.draft.title = "Pack for the trip"
+        await detail.form?.save()
+
+        #expect(subtasks(detail) == [25])
     }
 
     // MARK: Löschen
