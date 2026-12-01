@@ -79,6 +79,22 @@ import YuvomiCore
         #expect(keys[3] != keys[4])
     }
 
+    /// Issue #38: Der Schlüssel folgt dem, was der Server bekommt. Der Body trägt den getrimmten
+    /// Titel, also ändert Leerraum am Rand den Schlüssel nicht, sonst legte ein Wiederholen
+    /// doppelt an.
+    @Test func whitespaceAtTheEdgesKeepsTheKey() async {
+        let detail = await loadedDetail()
+        editor.created.withLock { $0 = .failure(.unreachable) }
+        detail.newSubtaskTitle = "Buy snacks"
+        await detail.addSubtask()
+        detail.newSubtaskTitle = "  Buy snacks \n"
+        await detail.addSubtask()
+
+        let keys = editor.creates.withLock { $0.map(\.key) }
+        #expect(keys.count == 2)
+        #expect(keys[0] == keys[1])
+    }
+
     /// Q4: Bei einem Fehler bleibt die Eingabe stehen, der Hinweis steht im Detail.
     @Test func aFailureKeepsTheTitle() async {
         let detail = await loadedDetail()
