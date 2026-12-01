@@ -10,6 +10,11 @@ import YuvomiCore
 public struct YuvomiUpcomingReminders: UpcomingReminders {
     let client: Client
 
+    /// `from` und `to` als UTC-Zeitpunkt mit Sekunden, etwa `2026-11-03T12:00:00Z`. Seit v2.97.0
+    /// beschreibt die Spec beide als String mit Muster statt `format: date-time`, der Generator
+    /// kodiert sie also nicht mehr selbst. Gleiche Form wie vorher, damit ältere Server sie lesen.
+    static let wireDate = Date.ISO8601FormatStyle()
+
     public init(server: URL, credential: String, transport: any ClientTransport = URLSessionTransport()) {
         client = Client(serverURL: server, transport: transport, middlewares: [BearerAuth(credential: credential)])
     }
@@ -17,7 +22,9 @@ public struct YuvomiUpcomingReminders: UpcomingReminders {
     public func upcoming(from: Date, to: Date) async throws(APIError) -> [UpcomingReminder] {
         let output: Operations.ListUpcomingReminders.Output
         do {
-            output = try await client.listUpcomingReminders(query: .init(from: from, to: to, types: [.task, .event]))
+            output = try await client.listUpcomingReminders(query: .init(
+                from: from.formatted(Self.wireDate), to: to.formatted(Self.wireDate), types: [.task, .event]
+            ))
         } catch {
             throw APIError(classifying: error)
         }
