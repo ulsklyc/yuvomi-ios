@@ -156,6 +156,51 @@ extension Components {
                 case avatarData = "avatar_data"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/AvailabilityStatus`.
+        internal struct AvailabilityStatus: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/user_id`.
+            internal var userId: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/state`.
+            internal var state: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/note`.
+            internal var note: Swift.String?
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/expires_at`.
+            internal var expiresAt: Foundation.Date
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/updated_at`.
+            internal var updatedAt: Foundation.Date
+            /// Creates a new `AvailabilityStatus`.
+            ///
+            /// - Parameters:
+            ///   - userId:
+            ///   - state:
+            ///   - note:
+            ///   - expiresAt: ISO-8601 UTC timestamp
+            ///   - updatedAt: ISO-8601 UTC timestamp
+            internal init(
+                userId: Swift.Int,
+                state: Swift.String,
+                note: Swift.String? = nil,
+                expiresAt: Foundation.Date,
+                updatedAt: Foundation.Date
+            ) {
+                self.userId = userId
+                self.state = state
+                self.note = note
+                self.expiresAt = expiresAt
+                self.updatedAt = updatedAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case userId = "user_id"
+                case state
+                case note
+                case expiresAt = "expires_at"
+                case updatedAt = "updated_at"
+            }
+        }
         /// A calendar date or date-time as stored and returned. Events created or edited through the API or the app carry household wall-clock time; events that came in through calendar sync (CalDAV, Google, Outlook, ICS) keep the instant they arrived with, including its Z or numeric offset.
         ///
         /// - Remark: Generated from `#/components/schemas/CalendarDateOrDateTime`.
@@ -1972,6 +2017,8 @@ extension Components {
             internal var upcomingEvents: [Components.Schemas.CalendarEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyEvents`.
             internal var familyEvents: [Components.Schemas.CalendarEvent]
+            /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyStatuses`.
+            internal var familyStatuses: [Components.Schemas.AvailabilityStatus]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/weekEvents`.
             internal var weekEvents: [Components.Schemas.DashboardWeekEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/birthdays`.
@@ -2050,6 +2097,7 @@ extension Components {
             ///   - users:
             ///   - upcomingEvents:
             ///   - familyEvents:
+            ///   - familyStatuses:
             ///   - weekEvents:
             ///   - birthdays:
             ///   - birthdayCount: Persons, whereas `birthdayTotal` counts occasions.
@@ -2084,6 +2132,7 @@ extension Components {
                 users: [Components.Schemas.DashboardUser],
                 upcomingEvents: [Components.Schemas.CalendarEvent],
                 familyEvents: [Components.Schemas.CalendarEvent],
+                familyStatuses: [Components.Schemas.AvailabilityStatus],
                 weekEvents: [Components.Schemas.DashboardWeekEvent],
                 birthdays: [Components.Schemas.DashboardBirthday],
                 birthdayCount: Swift.Int,
@@ -2118,6 +2167,7 @@ extension Components {
                 self.users = users
                 self.upcomingEvents = upcomingEvents
                 self.familyEvents = familyEvents
+                self.familyStatuses = familyStatuses
                 self.weekEvents = weekEvents
                 self.birthdays = birthdays
                 self.birthdayCount = birthdayCount
@@ -2153,6 +2203,7 @@ extension Components {
                 case users
                 case upcomingEvents
                 case familyEvents
+                case familyStatuses
                 case weekEvents
                 case birthdays
                 case birthdayCount
@@ -2196,6 +2247,10 @@ extension Components {
                 self.familyEvents = try container.decode(
                     [Components.Schemas.CalendarEvent].self,
                     forKey: .familyEvents
+                )
+                self.familyStatuses = try container.decode(
+                    [Components.Schemas.AvailabilityStatus].self,
+                    forKey: .familyStatuses
                 )
                 self.weekEvents = try container.decode(
                     [Components.Schemas.DashboardWeekEvent].self,
@@ -2317,6 +2372,7 @@ extension Components {
                     "users",
                     "upcomingEvents",
                     "familyEvents",
+                    "familyStatuses",
                     "weekEvents",
                     "birthdays",
                     "birthdayCount",
@@ -2361,6 +2417,10 @@ extension Components {
                 try container.encode(
                     self.familyEvents,
                     forKey: .familyEvents
+                )
+                try container.encode(
+                    self.familyStatuses,
+                    forKey: .familyStatuses
                 )
                 try container.encode(
                     self.weekEvents,
