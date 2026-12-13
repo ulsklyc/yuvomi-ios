@@ -2061,7 +2061,7 @@ internal enum Operations {
     }
     /// Get dashboard data
     ///
-    /// Aggregated data for every overview tile. Optional query parameters filter tasks, upcoming events and pinned notes before row limits and counts are computed. Task filters apply to every task slice (`urgentTasks`, `openTaskCount`, `overdueTaskCount`, `memberTodayTasks`, `tasksDoneToday`, `wallTasks`); note filters apply to `pinnedNotes`, `pinnedNotesCount` and `notesTotal` alike. Event filters apply to both `upcomingEvents` and `weekEvents` (the events touching the household days from yesterday to a week ahead, in a compact shape for the week strip of the calendar tile). The browser derives these filters from per-widget `options` stored in `dashboard_widgets`. `upcomingEvents` counts only appointments that have not ended toward its five-item cap; already ended ones of today (end before now in the household time zone, never all-day ones) come along outside the cap. `familyEvents` feeds the Family card: per household member the appointments of today (ended ones included) and the next coming ones, merged once; the `events_scope` filter does not apply to it, `events_birthdays` does. `wallTasks` feeds wall mode: per household member the tasks of today by title (`open`: not done and due today or earlier; `done`: done and due today, or overdue and ticked off today in the household time zone), at most six titles each next to the uncapped `open_count` and `done_count`. Unlike every other task slice it carries only tasks with visibility `all`, whoever the caller is: a wall tablet is not a person. `wastePickups` lists the collections of today and tomorrow (Waste module), `myShiftsToday` the own shifts of the caller of today (Schedule module); both are empty when the module is denied. `splitBalance` (`{ net, positions }`) lists what the caller has open in shared expenses: net per currency and each open position from the settle-up view of the caller's active groups (the same balances as `GET /split-expenses/groups/{id}/balances`), household currency first; it is empty without `budget` read access. A module the household has switched off (`disabled_modules` in `/preferences`) is left out the same way as a denied one: its fields stay in the response with their empty values. `birthdays` is a switch of its own here, so the birthday fields follow it rather than the `calendar` switch, and `upcomingEvents`, `weekEvents` and `familyEvents` carry no birthday events while it is off.
+    /// Aggregated data for every overview tile. Optional query parameters filter tasks, upcoming events and pinned notes before row limits and counts are computed. Task filters apply to every task slice (`urgentTasks`, `openTaskCount`, `overdueTaskCount`, `memberTodayTasks`, `tasksDoneToday`, `wallTasks`); note filters apply to `pinnedNotes`, `pinnedNotesCount` and `notesTotal` alike. Event filters apply to both `upcomingEvents` and `weekEvents` (the events touching the household days from yesterday to a week ahead, in a compact shape for the week strip of the calendar tile). The browser derives these filters from per-widget `options` stored in `dashboard_widgets`. `upcomingEvents` counts only appointments that have not ended toward its five-item cap; already ended ones of today (end before now in the household time zone, never all-day ones) come along outside the cap. `familyEvents` feeds the Family card: per household member the appointments of today (ended ones included) and the next coming ones, merged once; the `events_scope` filter does not apply to it, `events_birthdays` does. `familyStatuses` also feeds the Family card: the active (non-expired) availability status of every household member who set one (#1591), no module gate. `wallTasks` feeds wall mode: per household member the tasks of today by title (`open`: not done and due today or earlier; `done`: done and due today, or overdue and ticked off today in the household time zone), at most six titles each next to the uncapped `open_count` and `done_count`. Unlike every other task slice it carries only tasks with visibility `all`, whoever the caller is: a wall tablet is not a person. `wastePickups` lists the collections of today and tomorrow (Waste module), `myShiftsToday` the own shifts of the caller of today (Schedule module); both are empty when the module is denied. `splitBalance` (`{ net, positions }`) lists what the caller has open in shared expenses: net per currency and each open position from the settle-up view of the caller's active groups (the same balances as `GET /split-expenses/groups/{id}/balances`), household currency first; it is empty without `budget` read access. A module the household has switched off (`disabled_modules` in `/preferences`) is left out the same way as a denied one: its fields stay in the response with their empty values. `birthdays` is a switch of its own here, so the birthday fields follow it rather than the `calendar` switch, and `upcomingEvents`, `weekEvents` and `familyEvents` carry no birthday events while it is off.
     ///
     /// - Remark: HTTP `GET /api/v1/dashboard`.
     /// - Remark: Generated from `#/paths//api/v1/dashboard/get(getDashboard)`.
@@ -2073,159 +2073,32 @@ internal enum Operations {
                 /// Limit pinned notes to those carrying every selected category (AND). Repeatable positive category IDs, deduplicated and capped at 50. Omitted or empty means all visible pinned notes. Only household categories and the caller's own personal categories may match; another user's personal category cannot reveal notes.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/notes_category`.
-                internal var notesCategory: [Swift.String]?
+                internal var notesCategory: [Swift.Int]?
                 /// Limit tasks to these categories. Repeatable; several values combine with OR, at most 50 count. Omitted or empty means every category.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/tasks_category`.
                 internal var tasksCategory: [Swift.String]?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience`.
-                internal struct AudiencePayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `AudiencePayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
                 }
                 /// `household` asks for the version for a shared surface (wall mode): an allowlist. The response then carries only the keys a wall draws: `users`, `upcomingEvents`, `birthdays`, `urgentTasks`, `tasksDoneToday`, `wallTasks`, `todayMeals`, `shoppingOpenCount`, `wastePickups`, of `pantryExpiring` the fields `todayItems` and `todayCount`, and of `housekeeping` the fields `present`, `presentSince` and `workerName`. Tasks and appointments in them are those the whole household may see - visibility `all`, appointments from ICS subscriptions only from shared ones - whoever the caller is, creator and assignees included; `events_scope=mine` is ignored. Every other key keeps its place in the same empty form as for a caller without the module - notes, `budget`, `splitBalance`, `quicklinks`, `countdowns`, the counters and week/family slices of tasks and calendar, `housekeeping.unpaidAmount`, and what belongs to the caller alone (`health`, `fasting`, `nutrition`, `myShiftsToday`, `rewards`); `shoppingTile` is absent. A key added to this response later is empty for this audience until it is put on the list. The parameter only narrows the response, so it needs no scope of its own. Anything else means the personal version; for a paired display its task parts (`urgentTasks`, the task counts, `memberTodayTasks`, `tasksDoneToday` and the task countdowns) still hold only tasks with visibility `all` and its event parts (`upcomingEvents`, `weekEvents`, `familyEvents` and the event countdowns) only the appointments of this audience (the wall rule), even one that names the display as an assignee.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience`.
                 internal var audience: Operations.GetDashboard.Input.Query.AudiencePayload?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope`.
-                internal struct EventsScopePayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsScopePayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsScopePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case all = "all"
+                    case mine = "mine"
                 }
                 /// `mine` limits appointments to those assigned to the calling user - among the assignees, so an unassigned event is not "mine" (same reading as the calendar module). A paired display has no assignments of its own, so for it `mine` reads as all appointments. Anything else means all appointments.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope`.
                 internal var eventsScope: Operations.GetDashboard.Input.Query.EventsScopePayload?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays`.
-                internal struct EventsBirthdaysPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsBirthdaysPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsBirthdaysPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case show = "show"
+                    case hide = "hide"
                 }
                 /// `hide` drops appointments that belong to a birthday entry from `upcomingEvents` and `weekEvents`, so a household that already shows the Birthdays tile does not read them twice. Applied before the cap (`events_limit`), so the freed rows are filled with the next real appointments. Anything else keeps them - birthdays are in by default.
                 ///
@@ -2234,57 +2107,16 @@ internal enum Operations {
                 /// Which lists the shopping tile shows. Repeatable positive list IDs, deduplicated and capped at 50. The selection applies to the tile only: with it the response carries an extra field `shoppingTile` = `{ lists, openCount, listCount }` - the selected lists (at most three, also those without open items, lists with open items first, each with up to six open items), the open items within the selection, and how many selected lists exist. `shoppingLists`, `shoppingOpenCount` and `shoppingOpenLists` are never affected and keep counting across all lists. IDs of lists that do not exist are dropped; when none of the IDs exists, or the value is not an ID, the request answers like one without the parameter and `shoppingTile` is absent. A caller without access to shopping gets the empty shopping payload and no `shoppingTile`.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/shopping_list`.
-                internal var shoppingList: [Swift.String]?
+                internal var shoppingList: [Swift.Int]?
                 /// Which calendars the appointments come from, under the keys of the calendar module: `local:<id>` for an own calendar, `cal:<id>` for a synced one (CalDAV, Google), `sub:<id>` for an ICS subscription - the `key` values of `sources` from `GET /calendar/calendars`, the catalogue the selection is checked against. Repeatable, deduplicated and capped at 50; a value of any other shape is dropped. Applies to `upcomingEvents` and `weekEvents` before the cap (`events_limit`), not to `familyEvents`. Appointments that belong to no calendar (birthdays, housekeeping visits) always pass; birthdays have `events_birthdays`. Keys the caller cannot choose (a deleted calendar, a removed subscription, a disconnected account, another member's private subscription) are dropped; when none is left the request answers like one without the parameter, never with an empty list.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_calendar`.
                 internal var eventsCalendar: [Swift.String]?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit`.
-                internal struct EventsLimitPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsLimitPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsLimitPayload: Int, Codable, Hashable, Sendable, CaseIterable {
+                    case _5 = 5
+                    case _8 = 8
+                    case _12 = 12
                 }
                 /// How many upcoming appointments `upcomingEvents` lists: `5`, `8`, `12`. The value is matched against exactly these; anything else - omitted, empty, repeated, `7`, `500` - means `5`. Appointments of today that have already ended come on top and do not count against it. `weekEvents` and `familyEvents` are not affected.
                 ///
@@ -2302,12 +2134,12 @@ internal enum Operations {
                 ///   - eventsCalendar: Which calendars the appointments come from, under the keys of the calendar module: `local:<id>` for an own calendar, `cal:<id>` for a synced one (CalDAV, Google), `sub:<id>` for an ICS subscription - the `key` values of `sources` from `GET /calendar/calendars`, the catalogue the selection is checked against. Repeatable, deduplicated and capped at 50; a value of any other shape is dropped. Applies to `upcomingEvents` and `weekEvents` before the cap (`events_limit`), not to `familyEvents`. Appointments that belong to no calendar (birthdays, housekeeping visits) always pass; birthdays have `events_birthdays`. Keys the caller cannot choose (a deleted calendar, a removed subscription, a disconnected account, another member's private subscription) are dropped; when none is left the request answers like one without the parameter, never with an empty list.
                 ///   - eventsLimit: How many upcoming appointments `upcomingEvents` lists: `5`, `8`, `12`. The value is matched against exactly these; anything else - omitted, empty, repeated, `7`, `500` - means `5`. Appointments of today that have already ended come on top and do not count against it. `weekEvents` and `familyEvents` are not affected.
                 internal init(
-                    notesCategory: [Swift.String]? = nil,
+                    notesCategory: [Swift.Int]? = nil,
                     tasksCategory: [Swift.String]? = nil,
                     audience: Operations.GetDashboard.Input.Query.AudiencePayload? = nil,
                     eventsScope: Operations.GetDashboard.Input.Query.EventsScopePayload? = nil,
                     eventsBirthdays: Operations.GetDashboard.Input.Query.EventsBirthdaysPayload? = nil,
-                    shoppingList: [Swift.String]? = nil,
+                    shoppingList: [Swift.Int]? = nil,
                     eventsCalendar: [Swift.String]? = nil,
                     eventsLimit: Operations.GetDashboard.Input.Query.EventsLimitPayload? = nil
                 ) {
@@ -2487,18 +2319,43 @@ internal enum Operations {
         internal struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query`.
             internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/StatusPayload`.
+                internal enum StatusPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case open = "open"
+                    case inProgress = "in_progress"
+                    case done = "done"
+                    case archived = "archived"
+                }
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/status`.
+                internal typealias StatusPayload = [Operations.ListTasks.Input.Query.StatusPayloadPayload]
                 /// Repeatable; several values are OR-ed. `open`, `in_progress`, `done`; "archived" is not a status but the separate archive axis and behaves like the `archived` parameter. An unknown value matches no task.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/status`.
-                internal var status: [Swift.String]?
+                internal var status: Operations.ListTasks.Input.Query.StatusPayload?
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/archived`.
+                internal enum ArchivedPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case _1 = "1"
+                    case _true = "true"
+                    case only = "only"
+                }
                 /// Archived tasks are hidden by default. `1` (or `true`) includes them, `only` returns just the archive; any other value is the default. A task keeps its own status while archived.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/archived`.
-                internal var archived: Swift.String?
+                internal var archived: Operations.ListTasks.Input.Query.ArchivedPayload?
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/PriorityPayload`.
+                internal enum PriorityPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case none = "none"
+                    case low = "low"
+                    case medium = "medium"
+                    case high = "high"
+                    case urgent = "urgent"
+                }
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/priority`.
+                internal typealias PriorityPayload = [Operations.ListTasks.Input.Query.PriorityPayloadPayload]
                 /// Repeatable; several values are OR-ed. `none`, `low`, `medium`, `high`, `urgent`; an unknown value matches no task.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/priority`.
-                internal var priority: [Swift.String]?
+                internal var priority: Operations.ListTasks.Input.Query.PriorityPayload?
                 /// Family member ID. Repeatable; several values are OR-ed.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/assigned_to`.
@@ -2526,9 +2383,9 @@ internal enum Operations {
                 ///   - tag: Repeat once per tag (?tag=a&tag=b). Each occurrence is one literal tag, never a comma-separated list, so a tag containing a comma survives.
                 ///   - includeFuture: Any non-empty value also returns tasks whose start date lies in the future.
                 internal init(
-                    status: [Swift.String]? = nil,
-                    archived: Swift.String? = nil,
-                    priority: [Swift.String]? = nil,
+                    status: Operations.ListTasks.Input.Query.StatusPayload? = nil,
+                    archived: Operations.ListTasks.Input.Query.ArchivedPayload? = nil,
+                    priority: Operations.ListTasks.Input.Query.PriorityPayload? = nil,
                     assignedTo: [Swift.Int]? = nil,
                     category: [Swift.String]? = nil,
                     tag: [Swift.String]? = nil,
@@ -7421,10 +7278,17 @@ internal enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/assigned_to`.
                 internal var assignedTo: Swift.Int?
+                /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/source`.
+                internal enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case local = "local"
+                    case google = "google"
+                    case apple = "apple"
+                    case ics = "ics"
+                }
                 /// Only events with this `external_source`: `local`, `google`, `apple`, `ics`. Any other value is ignored, `caldav` included.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/source`.
-                internal var source: Swift.String?
+                internal var source: Operations.ListCalendarEvents.Input.Query.SourcePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
@@ -7436,7 +7300,7 @@ internal enum Operations {
                     from: Swift.String? = nil,
                     to: Swift.String? = nil,
                     assignedTo: Swift.Int? = nil,
-                    source: Swift.String? = nil
+                    source: Operations.ListCalendarEvents.Input.Query.SourcePayload? = nil
                 ) {
                     self.from = from
                     self.to = to
@@ -9289,10 +9153,14 @@ internal enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/types`.
                 internal var types: Operations.ListUpcomingReminders.Input.Query.TypesPayload?
+                /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/audience`.
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
+                }
                 /// `household` asks for the version for a shared surface; it carries no reminders, as in `GET /reminders/pending`. Anything else means the personal version.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/audience`.
-                internal var audience: Swift.String?
+                internal var audience: Operations.ListUpcomingReminders.Input.Query.AudiencePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
@@ -9304,7 +9172,7 @@ internal enum Operations {
                     from: Swift.String,
                     to: Swift.String,
                     types: Operations.ListUpcomingReminders.Input.Query.TypesPayload? = nil,
-                    audience: Swift.String? = nil
+                    audience: Operations.ListUpcomingReminders.Input.Query.AudiencePayload? = nil
                 ) {
                     self.from = from
                     self.to = to
@@ -9524,15 +9392,19 @@ internal enum Operations {
         internal struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query`.
             internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query/audience`.
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
+                }
                 /// `household` asks for the version for a shared surface; it carries no reminders. Anything else means the personal version.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query/audience`.
-                internal var audience: Swift.String?
+                internal var audience: Operations.ListPendingReminders.Input.Query.AudiencePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
                 ///   - audience: `household` asks for the version for a shared surface; it carries no reminders. Anything else means the personal version.
-                internal init(audience: Swift.String? = nil) {
+                internal init(audience: Operations.ListPendingReminders.Input.Query.AudiencePayload? = nil) {
                     self.audience = audience
                 }
             }

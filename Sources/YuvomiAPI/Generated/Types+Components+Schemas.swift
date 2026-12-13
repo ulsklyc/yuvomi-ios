@@ -156,6 +156,51 @@ extension Components {
                 case avatarData = "avatar_data"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/AvailabilityStatus`.
+        internal struct AvailabilityStatus: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/user_id`.
+            internal var userId: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/state`.
+            internal var state: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/note`.
+            internal var note: Swift.String?
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/expires_at`.
+            internal var expiresAt: Foundation.Date
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/updated_at`.
+            internal var updatedAt: Foundation.Date
+            /// Creates a new `AvailabilityStatus`.
+            ///
+            /// - Parameters:
+            ///   - userId:
+            ///   - state:
+            ///   - note:
+            ///   - expiresAt: ISO-8601 UTC timestamp
+            ///   - updatedAt: ISO-8601 UTC timestamp
+            internal init(
+                userId: Swift.Int,
+                state: Swift.String,
+                note: Swift.String? = nil,
+                expiresAt: Foundation.Date,
+                updatedAt: Foundation.Date
+            ) {
+                self.userId = userId
+                self.state = state
+                self.note = note
+                self.expiresAt = expiresAt
+                self.updatedAt = updatedAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case userId = "user_id"
+                case state
+                case note
+                case expiresAt = "expires_at"
+                case updatedAt = "updated_at"
+            }
+        }
         /// A calendar date or date-time as stored and returned. Events created or edited through the API or the app carry household wall-clock time; events that came in through calendar sync (CalDAV, Google, Outlook, ICS) keep the instant they arrived with, including its Z or numeric offset.
         ///
         /// - Remark: Generated from `#/components/schemas/CalendarDateOrDateTime`.
@@ -480,6 +525,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/attachment_data`.
             internal var attachmentData: Swift.String?
+            /// True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. Asked at `reminder_owner_id`. A reminder on a series is one row that notifies once, so it is true only at the occurrence the reminder belongs to: the first one that starts at or after it. Present in the answers that know the caller.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/has_reminder`.
+            internal var hasReminder: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/series_id`.
             internal var seriesId: Swift.Int?
             /// The original occurrence, as RFC 5545 RECURRENCE-ID (#2034): `YYYY-MM-DD` for an all-day series, `YYYY-MM-DDTHH:MM:SSZ` (the original start in UTC) for a series with a time zone, `YYYY-MM-DDTHH:MM:SS` (floating wall time) for a local series without one. Up to v2.78.0 a timed occurrence was named by a `YYYY-MM-DD` day; linked occurrences stored before the change may still carry that form.
@@ -569,6 +618,7 @@ extension Components {
             ///   - attachmentPreviewUrl: Null whenever attachment_document_id is null.
             ///   - attachmentDownloadUrl: Null whenever attachment_document_id is null.
             ///   - attachmentData: Legacy attachment data URL. Null for attachments linked through attachment_document_id.
+            ///   - hasReminder: True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. Asked at `reminder_owner_id`. A reminder on a series is one row that notifies once, so it is true only at the occurrence the reminder belongs to: the first one that starts at or after it. Present in the answers that know the caller.
             ///   - seriesId:
             ///   - recurrenceId: The original occurrence, as RFC 5545 RECURRENCE-ID (#2034): `YYYY-MM-DD` for an all-day series, `YYYY-MM-DDTHH:MM:SSZ` (the original start in UTC) for a series with a time zone, `YYYY-MM-DDTHH:MM:SS` (floating wall time) for a local series without one. Up to v2.78.0 a timed occurrence was named by a `YYYY-MM-DD` day; linked occurrences stored before the change may still carry that form.
             ///   - isOccurrenceOverride:
@@ -642,6 +692,7 @@ extension Components {
                 attachmentPreviewUrl: Swift.String? = nil,
                 attachmentDownloadUrl: Swift.String? = nil,
                 attachmentData: Swift.String? = nil,
+                hasReminder: Swift.Bool? = nil,
                 seriesId: Swift.Int? = nil,
                 recurrenceId: Swift.String? = nil,
                 isOccurrenceOverride: Swift.Bool? = nil,
@@ -715,6 +766,7 @@ extension Components {
                 self.attachmentPreviewUrl = attachmentPreviewUrl
                 self.attachmentDownloadUrl = attachmentDownloadUrl
                 self.attachmentData = attachmentData
+                self.hasReminder = hasReminder
                 self.seriesId = seriesId
                 self.recurrenceId = recurrenceId
                 self.isOccurrenceOverride = isOccurrenceOverride
@@ -789,6 +841,7 @@ extension Components {
                 case attachmentPreviewUrl = "attachment_preview_url"
                 case attachmentDownloadUrl = "attachment_download_url"
                 case attachmentData = "attachment_data"
+                case hasReminder = "has_reminder"
                 case seriesId = "series_id"
                 case recurrenceId = "recurrence_id"
                 case isOccurrenceOverride = "is_occurrence_override"
@@ -1972,6 +2025,8 @@ extension Components {
             internal var upcomingEvents: [Components.Schemas.CalendarEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyEvents`.
             internal var familyEvents: [Components.Schemas.CalendarEvent]
+            /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyStatuses`.
+            internal var familyStatuses: [Components.Schemas.AvailabilityStatus]?
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/weekEvents`.
             internal var weekEvents: [Components.Schemas.DashboardWeekEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/birthdays`.
@@ -2050,6 +2105,7 @@ extension Components {
             ///   - users:
             ///   - upcomingEvents:
             ///   - familyEvents:
+            ///   - familyStatuses:
             ///   - weekEvents:
             ///   - birthdays:
             ///   - birthdayCount: Persons, whereas `birthdayTotal` counts occasions.
@@ -2084,6 +2140,7 @@ extension Components {
                 users: [Components.Schemas.DashboardUser],
                 upcomingEvents: [Components.Schemas.CalendarEvent],
                 familyEvents: [Components.Schemas.CalendarEvent],
+                familyStatuses: [Components.Schemas.AvailabilityStatus]? = nil,
                 weekEvents: [Components.Schemas.DashboardWeekEvent],
                 birthdays: [Components.Schemas.DashboardBirthday],
                 birthdayCount: Swift.Int,
@@ -2118,6 +2175,7 @@ extension Components {
                 self.users = users
                 self.upcomingEvents = upcomingEvents
                 self.familyEvents = familyEvents
+                self.familyStatuses = familyStatuses
                 self.weekEvents = weekEvents
                 self.birthdays = birthdays
                 self.birthdayCount = birthdayCount
@@ -2153,6 +2211,7 @@ extension Components {
                 case users
                 case upcomingEvents
                 case familyEvents
+                case familyStatuses
                 case weekEvents
                 case birthdays
                 case birthdayCount
@@ -2196,6 +2255,10 @@ extension Components {
                 self.familyEvents = try container.decode(
                     [Components.Schemas.CalendarEvent].self,
                     forKey: .familyEvents
+                )
+                self.familyStatuses = try container.decodeIfPresent(
+                    [Components.Schemas.AvailabilityStatus].self,
+                    forKey: .familyStatuses
                 )
                 self.weekEvents = try container.decode(
                     [Components.Schemas.DashboardWeekEvent].self,
@@ -2317,6 +2380,7 @@ extension Components {
                     "users",
                     "upcomingEvents",
                     "familyEvents",
+                    "familyStatuses",
                     "weekEvents",
                     "birthdays",
                     "birthdayCount",
@@ -2361,6 +2425,10 @@ extension Components {
                 try container.encode(
                     self.familyEvents,
                     forKey: .familyEvents
+                )
+                try container.encodeIfPresent(
+                    self.familyStatuses,
+                    forKey: .familyStatuses
                 )
                 try container.encode(
                     self.weekEvents,
@@ -5226,6 +5294,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Task/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/Task/tags`.
@@ -5292,6 +5372,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -5338,6 +5421,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -5384,6 +5470,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -5431,6 +5520,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
@@ -5689,6 +5781,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskDetail/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/tags`.
@@ -5765,6 +5869,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -5814,6 +5921,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -5863,6 +5973,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -5913,6 +6026,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
@@ -6138,6 +6254,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskListItem/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/tags`.
@@ -6172,6 +6300,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/document_count`.
             internal var documentCount: Swift.Int?
+            /// True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. False on a done or archived task: it is not meant to remind, and reopening it brings the value back.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/has_reminder`.
+            internal var hasReminder: Swift.Bool?
             /// Creates a new `TaskListItem`.
             ///
             /// - Parameters:
@@ -6214,6 +6346,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -6224,6 +6359,7 @@ extension Components {
             ///   - subtaskDone:
             ///   - subtasks:
             ///   - documentCount: Linked documents the caller may see. Null without access to the Documents module: not told, which is not the same as 0.
+            ///   - hasReminder: True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. False on a done or archived task: it is not meant to remind, and reopening it brings the value back.
             internal init(
                 id: Swift.Int,
                 title: Swift.String,
@@ -6264,6 +6400,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -6273,7 +6412,8 @@ extension Components {
                 subtaskTotal: Swift.Int,
                 subtaskDone: Swift.Int,
                 subtasks: [Components.Schemas.TaskSubtaskSummary],
-                documentCount: Swift.Int? = nil
+                documentCount: Swift.Int? = nil,
+                hasReminder: Swift.Bool? = nil
             ) {
                 self.id = id
                 self.title = title
@@ -6314,6 +6454,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -6324,6 +6467,7 @@ extension Components {
                 self.subtaskDone = subtaskDone
                 self.subtasks = subtasks
                 self.documentCount = documentCount
+                self.hasReminder = hasReminder
             }
             internal enum CodingKeys: String, CodingKey {
                 case id
@@ -6365,6 +6509,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
@@ -6375,6 +6522,7 @@ extension Components {
                 case subtaskDone = "subtask_done"
                 case subtasks
                 case documentCount = "document_count"
+                case hasReminder = "has_reminder"
             }
         }
         /// - Remark: Generated from `#/components/schemas/TaskListResponse`.
@@ -6793,6 +6941,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/tags`.
@@ -6865,6 +7025,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -6913,6 +7076,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -6961,6 +7127,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -7010,6 +7179,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
