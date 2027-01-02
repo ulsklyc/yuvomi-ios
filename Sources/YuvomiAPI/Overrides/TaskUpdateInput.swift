@@ -17,6 +17,7 @@ struct TaskUpdateInput: Codable, Hashable, Sendable {
     var assignedTo: Patch<[Int]> = .unset
     var tags: Patch<[String]> = .unset
     var isRecurring: Bool? = nil
+    var isRoutine: Bool? = nil
     var recurrenceRule: Patch<String> = .unset
     var recurrenceFromCompletion: Bool? = nil
     var points: Patch<Int> = .unset
@@ -40,6 +41,7 @@ struct TaskUpdateInput: Codable, Hashable, Sendable {
         case assignedTo = "assigned_to"
         case tags
         case isRecurring = "is_recurring"
+        case isRoutine = "is_routine"
         case recurrenceRule = "recurrence_rule"
         case recurrenceFromCompletion = "recurrence_from_completion"
         case points
@@ -64,6 +66,7 @@ struct TaskUpdateInput: Codable, Hashable, Sendable {
         try container.encode(assignedTo, forKey: .assignedTo)
         try container.encode(tags, forKey: .tags)
         try container.encodeIfPresent(isRecurring, forKey: .isRecurring)
+        try container.encodeIfPresent(isRoutine, forKey: .isRoutine)
         try container.encode(recurrenceRule, forKey: .recurrenceRule)
         try container.encodeIfPresent(recurrenceFromCompletion, forKey: .recurrenceFromCompletion)
         try container.encode(points, forKey: .points)
@@ -88,6 +91,7 @@ struct TaskUpdateInput: Codable, Hashable, Sendable {
         assignedTo = try container.decode(Patch<[Int]>.self, forKey: .assignedTo)
         tags = try container.decode(Patch<[String]>.self, forKey: .tags)
         isRecurring = try container.decodeIfPresent(Bool.self, forKey: .isRecurring)
+        isRoutine = try container.decodeIfPresent(Bool.self, forKey: .isRoutine)
         recurrenceRule = try container.decode(Patch<String>.self, forKey: .recurrenceRule)
         recurrenceFromCompletion = try container.decodeIfPresent(Bool.self, forKey: .recurrenceFromCompletion)
         points = try container.decode(Patch<Int>.self, forKey: .points)
@@ -113,6 +117,7 @@ extension TaskUpdateInput {
         assignedTo: Patch<[Int]> = .unset,
         tags: Patch<[String]> = .unset,
         isRecurring: Bool? = nil,
+        isRoutine: Bool? = nil,
         recurrenceRule: Patch<String> = .unset,
         recurrenceFromCompletion: Bool? = nil,
         points: Patch<Int> = .unset,
@@ -134,6 +139,7 @@ extension TaskUpdateInput {
         self.assignedTo = assignedTo
         self.tags = tags
         self.isRecurring = isRecurring
+        self.isRoutine = isRoutine
         self.recurrenceRule = recurrenceRule
         self.recurrenceFromCompletion = recurrenceFromCompletion
         self.points = points
