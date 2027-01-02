@@ -143,7 +143,7 @@ internal enum Operations {
     ///
     /// With two-factor authentication turned on, a right password opens no session yet: the response is `{ twoFactorRequired, recoveryAvailable }`, and POST /auth/2fa/verify completes the sign-in.
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `account_cannot_sign_in` (403, the account is deactivated or may not sign in), `password_login_disabled` (403, password login is turned off for this instance).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `account_cannot_sign_in` (403, the account is deactivated or may not sign in), `password_login_disabled` (403, password login is turned off for this instance), `json_required` (403, a browser sent a form; it signs in with JSON).
     ///
     /// - Remark: HTTP `POST /api/v1/auth/login`.
     /// - Remark: Generated from `#/paths//api/v1/auth/login/post(signInWithPassword)`.
@@ -341,13 +341,13 @@ internal enum Operations {
                 /// Creates a new `TooManyRequests`.
                 internal init() {}
             }
-            /// Too many attempts
+            /// Too many attempts from this address, or for this account from any address. The limit of an account ends after 15 minutes at the latest.
             ///
             /// - Remark: Generated from `#/paths//api/v1/auth/login/post(signInWithPassword)/responses/429`.
             ///
             /// HTTP response code: `429 tooManyRequests`.
             case tooManyRequests(Operations.SignInWithPassword.Output.TooManyRequests)
-            /// Too many attempts
+            /// Too many attempts from this address, or for this account from any address. The limit of an account ends after 15 minutes at the latest.
             ///
             /// - Remark: Generated from `#/paths//api/v1/auth/login/post(signInWithPassword)/responses/429`.
             ///
@@ -629,13 +629,13 @@ internal enum Operations {
                 /// Creates a new `TooManyRequests`.
                 internal init() {}
             }
-            /// Too many attempts
+            /// Too many attempts from this address, or for this account from any address. The limit of an account ends after 15 minutes at the latest.
             ///
             /// - Remark: Generated from `#/paths//api/v1/auth/2fa/verify/post(verifySecondFactor)/responses/429`.
             ///
             /// HTTP response code: `429 tooManyRequests`.
             case tooManyRequests(Operations.VerifySecondFactor.Output.TooManyRequests)
-            /// Too many attempts
+            /// Too many attempts from this address, or for this account from any address. The limit of an account ends after 15 minutes at the latest.
             ///
             /// - Remark: Generated from `#/paths//api/v1/auth/2fa/verify/post(verifySecondFactor)/responses/429`.
             ///
@@ -2061,7 +2061,7 @@ internal enum Operations {
     }
     /// Get dashboard data
     ///
-    /// Aggregated data for every overview tile. Optional query parameters filter tasks, upcoming events and pinned notes before row limits and counts are computed. Task filters apply to every task slice (`urgentTasks`, `openTaskCount`, `overdueTaskCount`, `memberTodayTasks`, `tasksDoneToday`, `wallTasks`); note filters apply to `pinnedNotes`, `pinnedNotesCount` and `notesTotal` alike. Event filters apply to both `upcomingEvents` and `weekEvents` (the events touching the household days from yesterday to a week ahead, in a compact shape for the week strip of the calendar tile). The browser derives these filters from per-widget `options` stored in `dashboard_widgets`. `upcomingEvents` counts only appointments that have not ended toward its five-item cap; already ended ones of today (end before now in the household time zone, never all-day ones) come along outside the cap. `familyEvents` feeds the Family card: per household member the appointments of today (ended ones included) and the next coming ones, merged once; the `events_scope` filter does not apply to it, `events_birthdays` does. `wallTasks` feeds wall mode: per household member the tasks of today by title (`open`: not done and due today or earlier; `done`: done and due today, or overdue and ticked off today in the household time zone), at most six titles each next to the uncapped `open_count` and `done_count`. Unlike every other task slice it carries only tasks with visibility `all`, whoever the caller is: a wall tablet is not a person. `wastePickups` lists the collections of today and tomorrow (Waste module), `myShiftsToday` the own shifts of the caller of today (Schedule module); both are empty when the module is denied. `splitBalance` (`{ net, positions }`) lists what the caller has open in shared expenses: net per currency and each open position from the settle-up view of the caller's active groups (the same balances as `GET /split-expenses/groups/{id}/balances`), household currency first; it is empty without `budget` read access. A module the household has switched off (`disabled_modules` in `/preferences`) is left out the same way as a denied one: its fields stay in the response with their empty values. `birthdays` is a switch of its own here, so the birthday fields follow it rather than the `calendar` switch, and `upcomingEvents`, `weekEvents` and `familyEvents` carry no birthday events while it is off.
+    /// Aggregated data for every overview tile. Optional query parameters filter tasks, upcoming events and pinned notes before row limits and counts are computed. Task filters apply to every task slice (`urgentTasks`, `openTaskCount`, `overdueTaskCount`, `memberTodayTasks`, `tasksDoneToday`, `wallTasks`); note filters apply to `pinnedNotes`, `pinnedNotesCount` and `notesTotal` alike. Event filters apply to both `upcomingEvents` and `weekEvents` (the events touching the household days from yesterday to a week ahead, in a compact shape for the week strip of the calendar tile). The browser derives these filters from per-widget `options` stored in `dashboard_widgets`. `upcomingEvents` counts only appointments that have not ended toward its five-item cap; already ended ones of today (end before now in the household time zone, never all-day ones) come along outside the cap. `familyEvents` feeds the Family card: per household member the appointments of today (ended ones included) and the next coming ones, merged once; the `events_scope` filter does not apply to it, `events_birthdays` does. `familyStatuses` also feeds the Family card: the active (non-expired) availability status of every household member who set one (#1591), no module gate. `wallTasks` feeds wall mode: per household member the tasks of today by title (`open`: not done and due today or earlier; `done`: done and due today, or overdue and ticked off today in the household time zone), at most six titles each next to the uncapped `open_count` and `done_count`. Unlike every other task slice it carries only tasks with visibility `all`, whoever the caller is: a wall tablet is not a person. `wastePickups` lists the collections of today and tomorrow (Waste module), `myShiftsToday` the own shifts of the caller of today (Schedule module); both are empty when the module is denied. `splitBalance` (`{ net, positions }`) lists what the caller has open in shared expenses: net per currency and each open position from the settle-up view of the caller's active groups (the same balances as `GET /split-expenses/groups/{id}/balances`), household currency first; it is empty without `budget` read access. A module the household has switched off (`disabled_modules` in `/preferences`) is left out the same way as a denied one: its fields stay in the response with their empty values. `birthdays` is a switch of its own here, so the birthday fields follow it rather than the `calendar` switch, and `upcomingEvents`, `weekEvents` and `familyEvents` carry no birthday events while it is off.
     ///
     /// - Remark: HTTP `GET /api/v1/dashboard`.
     /// - Remark: Generated from `#/paths//api/v1/dashboard/get(getDashboard)`.
@@ -2073,159 +2073,32 @@ internal enum Operations {
                 /// Limit pinned notes to those carrying every selected category (AND). Repeatable positive category IDs, deduplicated and capped at 50. Omitted or empty means all visible pinned notes. Only household categories and the caller's own personal categories may match; another user's personal category cannot reveal notes.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/notes_category`.
-                internal var notesCategory: [Swift.String]?
+                internal var notesCategory: [Swift.Int]?
                 /// Limit tasks to these categories. Repeatable; several values combine with OR, at most 50 count. Omitted or empty means every category.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/tasks_category`.
                 internal var tasksCategory: [Swift.String]?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience`.
-                internal struct AudiencePayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `AudiencePayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
                 }
                 /// `household` asks for the version for a shared surface (wall mode): an allowlist. The response then carries only the keys a wall draws: `users`, `upcomingEvents`, `birthdays`, `urgentTasks`, `tasksDoneToday`, `wallTasks`, `todayMeals`, `shoppingOpenCount`, `wastePickups`, of `pantryExpiring` the fields `todayItems` and `todayCount`, and of `housekeeping` the fields `present`, `presentSince` and `workerName`. Tasks and appointments in them are those the whole household may see - visibility `all`, appointments from ICS subscriptions only from shared ones - whoever the caller is, creator and assignees included; `events_scope=mine` is ignored. Every other key keeps its place in the same empty form as for a caller without the module - notes, `budget`, `splitBalance`, `quicklinks`, `countdowns`, the counters and week/family slices of tasks and calendar, `housekeeping.unpaidAmount`, and what belongs to the caller alone (`health`, `fasting`, `nutrition`, `myShiftsToday`, `rewards`); `shoppingTile` is absent. A key added to this response later is empty for this audience until it is put on the list. The parameter only narrows the response, so it needs no scope of its own. Anything else means the personal version; for a paired display its task parts (`urgentTasks`, the task counts, `memberTodayTasks`, `tasksDoneToday` and the task countdowns) still hold only tasks with visibility `all` and its event parts (`upcomingEvents`, `weekEvents`, `familyEvents` and the event countdowns) only the appointments of this audience (the wall rule), even one that names the display as an assignee.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/audience`.
                 internal var audience: Operations.GetDashboard.Input.Query.AudiencePayload?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope`.
-                internal struct EventsScopePayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsScopePayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsScopePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case all = "all"
+                    case mine = "mine"
                 }
                 /// `mine` limits appointments to those assigned to the calling user - among the assignees, so an unassigned event is not "mine" (same reading as the calendar module). A paired display has no assignments of its own, so for it `mine` reads as all appointments. Anything else means all appointments.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_scope`.
                 internal var eventsScope: Operations.GetDashboard.Input.Query.EventsScopePayload?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays`.
-                internal struct EventsBirthdaysPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_birthdays/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsBirthdaysPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsBirthdaysPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case show = "show"
+                    case hide = "hide"
                 }
                 /// `hide` drops appointments that belong to a birthday entry from `upcomingEvents` and `weekEvents`, so a household that already shows the Birthdays tile does not read them twice. Applied before the cap (`events_limit`), so the freed rows are filled with the next real appointments. Anything else keeps them - birthdays are in by default.
                 ///
@@ -2234,57 +2107,16 @@ internal enum Operations {
                 /// Which lists the shopping tile shows. Repeatable positive list IDs, deduplicated and capped at 50. The selection applies to the tile only: with it the response carries an extra field `shoppingTile` = `{ lists, openCount, listCount }` - the selected lists (at most three, also those without open items, lists with open items first, each with up to six open items), the open items within the selection, and how many selected lists exist. `shoppingLists`, `shoppingOpenCount` and `shoppingOpenLists` are never affected and keep counting across all lists. IDs of lists that do not exist are dropped; when none of the IDs exists, or the value is not an ID, the request answers like one without the parameter and `shoppingTile` is absent. A caller without access to shopping gets the empty shopping payload and no `shoppingTile`.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/shopping_list`.
-                internal var shoppingList: [Swift.String]?
+                internal var shoppingList: [Swift.Int]?
                 /// Which calendars the appointments come from, under the keys of the calendar module: `local:<id>` for an own calendar, `cal:<id>` for a synced one (CalDAV, Google), `sub:<id>` for an ICS subscription - the `key` values of `sources` from `GET /calendar/calendars`, the catalogue the selection is checked against. Repeatable, deduplicated and capped at 50; a value of any other shape is dropped. Applies to `upcomingEvents` and `weekEvents` before the cap (`events_limit`), not to `familyEvents`. Appointments that belong to no calendar (birthdays, housekeeping visits) always pass; birthdays have `events_birthdays`. Keys the caller cannot choose (a deleted calendar, a removed subscription, a disconnected account, another member's private subscription) are dropped; when none is left the request answers like one without the parameter, never with an empty list.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_calendar`.
                 internal var eventsCalendar: [Swift.String]?
                 /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit`.
-                internal struct EventsLimitPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit/value1`.
-                    internal var value1: Swift.String?
-                    /// - Remark: Generated from `#/paths/api/v1/dashboard/GET/query/events_limit/value2`.
-                    internal var value2: [Swift.String]?
-                    /// Creates a new `EventsLimitPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    internal init(
-                        value1: Swift.String? = nil,
-                        value2: [Swift.String]? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    internal init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try decoder.decodeFromSingleValueContainer()
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    internal func encode(to encoder: any Swift.Encoder) throws {
-                        try encoder.encodeFirstNonNilValueToSingleValueContainer([
-                            self.value1,
-                            self.value2
-                        ])
-                    }
+                internal enum EventsLimitPayload: Int, Codable, Hashable, Sendable, CaseIterable {
+                    case _5 = 5
+                    case _8 = 8
+                    case _12 = 12
                 }
                 /// How many upcoming appointments `upcomingEvents` lists: `5`, `8`, `12`. The value is matched against exactly these; anything else - omitted, empty, repeated, `7`, `500` - means `5`. Appointments of today that have already ended come on top and do not count against it. `weekEvents` and `familyEvents` are not affected.
                 ///
@@ -2302,12 +2134,12 @@ internal enum Operations {
                 ///   - eventsCalendar: Which calendars the appointments come from, under the keys of the calendar module: `local:<id>` for an own calendar, `cal:<id>` for a synced one (CalDAV, Google), `sub:<id>` for an ICS subscription - the `key` values of `sources` from `GET /calendar/calendars`, the catalogue the selection is checked against. Repeatable, deduplicated and capped at 50; a value of any other shape is dropped. Applies to `upcomingEvents` and `weekEvents` before the cap (`events_limit`), not to `familyEvents`. Appointments that belong to no calendar (birthdays, housekeeping visits) always pass; birthdays have `events_birthdays`. Keys the caller cannot choose (a deleted calendar, a removed subscription, a disconnected account, another member's private subscription) are dropped; when none is left the request answers like one without the parameter, never with an empty list.
                 ///   - eventsLimit: How many upcoming appointments `upcomingEvents` lists: `5`, `8`, `12`. The value is matched against exactly these; anything else - omitted, empty, repeated, `7`, `500` - means `5`. Appointments of today that have already ended come on top and do not count against it. `weekEvents` and `familyEvents` are not affected.
                 internal init(
-                    notesCategory: [Swift.String]? = nil,
+                    notesCategory: [Swift.Int]? = nil,
                     tasksCategory: [Swift.String]? = nil,
                     audience: Operations.GetDashboard.Input.Query.AudiencePayload? = nil,
                     eventsScope: Operations.GetDashboard.Input.Query.EventsScopePayload? = nil,
                     eventsBirthdays: Operations.GetDashboard.Input.Query.EventsBirthdaysPayload? = nil,
-                    shoppingList: [Swift.String]? = nil,
+                    shoppingList: [Swift.Int]? = nil,
                     eventsCalendar: [Swift.String]? = nil,
                     eventsLimit: Operations.GetDashboard.Input.Query.EventsLimitPayload? = nil
                 ) {
@@ -2487,18 +2319,43 @@ internal enum Operations {
         internal struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query`.
             internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/StatusPayload`.
+                internal enum StatusPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case open = "open"
+                    case inProgress = "in_progress"
+                    case done = "done"
+                    case archived = "archived"
+                }
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/status`.
+                internal typealias StatusPayload = [Operations.ListTasks.Input.Query.StatusPayloadPayload]
                 /// Repeatable; several values are OR-ed. `open`, `in_progress`, `done`; "archived" is not a status but the separate archive axis and behaves like the `archived` parameter. An unknown value matches no task.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/status`.
-                internal var status: [Swift.String]?
+                internal var status: Operations.ListTasks.Input.Query.StatusPayload?
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/archived`.
+                internal enum ArchivedPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case _1 = "1"
+                    case _true = "true"
+                    case only = "only"
+                }
                 /// Archived tasks are hidden by default. `1` (or `true`) includes them, `only` returns just the archive; any other value is the default. A task keeps its own status while archived.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/archived`.
-                internal var archived: Swift.String?
+                internal var archived: Operations.ListTasks.Input.Query.ArchivedPayload?
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/PriorityPayload`.
+                internal enum PriorityPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case none = "none"
+                    case low = "low"
+                    case medium = "medium"
+                    case high = "high"
+                    case urgent = "urgent"
+                }
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/priority`.
+                internal typealias PriorityPayload = [Operations.ListTasks.Input.Query.PriorityPayloadPayload]
                 /// Repeatable; several values are OR-ed. `none`, `low`, `medium`, `high`, `urgent`; an unknown value matches no task.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/priority`.
-                internal var priority: [Swift.String]?
+                internal var priority: Operations.ListTasks.Input.Query.PriorityPayload?
                 /// Family member ID. Repeatable; several values are OR-ed.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/assigned_to`.
@@ -2511,6 +2368,10 @@ internal enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/tag`.
                 internal var tag: [Swift.String]?
+                /// Id of a reminder list from `GET /api/v1/tasks/synced-lists`: only tasks that come from it. Repeatable; several values are OR-ed. A list the caller sees no task from matches no task, like one that does not exist.
+                ///
+                /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/synced_list`.
+                internal var syncedList: [Swift.Int]?
                 /// Any non-empty value also returns tasks whose start date lies in the future.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/tasks/GET/query/include_future`.
@@ -2524,14 +2385,16 @@ internal enum Operations {
                 ///   - assignedTo: Family member ID. Repeatable; several values are OR-ed.
                 ///   - category: Task category key. Repeatable; several values are OR-ed.
                 ///   - tag: Repeat once per tag (?tag=a&tag=b). Each occurrence is one literal tag, never a comma-separated list, so a tag containing a comma survives.
+                ///   - syncedList: Id of a reminder list from `GET /api/v1/tasks/synced-lists`: only tasks that come from it. Repeatable; several values are OR-ed. A list the caller sees no task from matches no task, like one that does not exist.
                 ///   - includeFuture: Any non-empty value also returns tasks whose start date lies in the future.
                 internal init(
-                    status: [Swift.String]? = nil,
-                    archived: Swift.String? = nil,
-                    priority: [Swift.String]? = nil,
+                    status: Operations.ListTasks.Input.Query.StatusPayload? = nil,
+                    archived: Operations.ListTasks.Input.Query.ArchivedPayload? = nil,
+                    priority: Operations.ListTasks.Input.Query.PriorityPayload? = nil,
                     assignedTo: [Swift.Int]? = nil,
                     category: [Swift.String]? = nil,
                     tag: [Swift.String]? = nil,
+                    syncedList: [Swift.Int]? = nil,
                     includeFuture: Swift.String? = nil
                 ) {
                     self.status = status
@@ -2540,6 +2403,7 @@ internal enum Operations {
                     self.assignedTo = assignedTo
                     self.category = category
                     self.tag = tag
+                    self.syncedList = syncedList
                     self.includeFuture = includeFuture
                 }
             }
@@ -3496,9 +3360,9 @@ internal enum Operations {
     }
     /// Update task
     ///
-    /// On a locked task (`locked: 1`) only the creator and administrators may change the definition - title, description, category, priority, dates, recurrence, points, visibility, tags, sync target, the lock itself, and assigning other members. Everyone else may still send the full body as long as the outcome differs only in `status` or in their own entry in `assigned_to`; anything else answers 403. The comparison is against the stored values, not against which fields were sent. Rotation fields follow the rule of the rest of the body: absent means untouched; `rotation_mode: null` clears mode, pool and pointer together. Sending only `rotation_pool` re-deals the pool positions but keeps the pointer, so an edited order continues the rotation from where it stands instead of resetting it; changing the mode starts the round fresh. Returns `{ data: Task }`; the task additionally carries `next_due_date` (YYYY-MM-DD) under the same rule as PATCH /tasks/{id}/status: the due date of the next occurrence still pending and visible to the caller when this call moved a recurring task into `done`, and `null` in every other case - no status change, a change that is not a transition into `done`, a task without recurrence, a series that has ended, or a next occurrence the caller cannot see.
+    /// On a locked task (`locked: 1`) only the creator and administrators may change the definition - title, description, category, priority, dates, recurrence, points, visibility, tags, sync target, the lock itself, and assigning other members. Everyone else may still send the full body as long as the outcome differs only in `status` or in their own entry in `assigned_to`; anything else answers 403. The comparison is against the stored values, not against which fields were sent. Rotation fields follow the rule of the rest of the body: absent means untouched; `rotation_mode: null` clears mode, pool and pointer together. Sending only `rotation_pool` re-deals the pool positions but keeps the pointer, so an edited order continues the rotation from where it stands instead of resetting it; changing the mode starts the round fresh. Returns `{ data: Task }`; the task additionally carries `next_due_date` (YYYY-MM-DD) under the same rule as PATCH /tasks/{id}/status: the due date of the next occurrence still pending and visible to the caller when this call moved a recurring task into `done`, and `null` in every other case - no status change, a change that is not a transition into `done`, a task without recurrence, a series that has ended, or a next occurrence the caller cannot see. Clearing `due_date` removes every reminder of the task, the caller's and those of other members, in the same step (a reminder needs a due date); `reminders_removed_others` says how many of them belonged to other members, 0 in every other case.
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506), `cross_module_access` (403, only for a connected AI app: the task pays a visit of the household help, so its status belongs to a module no app can be given).
     ///
     /// - Remark: HTTP `PUT /api/v1/tasks/{id}`.
     /// - Remark: Generated from `#/paths//api/v1/tasks/{id}/put(updateTask)`.
@@ -3870,7 +3734,7 @@ internal enum Operations {
     }
     /// Delete task
     ///
-    /// On a locked task, the creator and administrators only (403 otherwise).
+    /// On a locked task, the creator and administrators only (403 otherwise). The subtasks go along, so a locked one the caller may not delete refuses the task too. One the caller cannot see stays as a task of its own.
     ///
     /// A refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private).
     ///
@@ -4186,7 +4050,7 @@ internal enum Operations {
     ///
     /// Body: { status, done_by_user_id? }. Sending `archived` files the task away without touching its status - use PATCH /archive instead. Deliberately open on a locked task: ticking one off is the interaction the lock exists to preserve. `done_by_user_id` names who actually did the task (#1205), which is not necessarily the caller - on a shared tablet it rarely is. It has to be a household member (400 otherwise), it only applies to the transition into `done` and is ignored on any other status change, and it decides where the points go: a named member who takes part in rewards receives them instead of the assignees, a named member who does not take part means no points at all rather than crediting someone who did not do it. Omit it and nothing changes: the history shows the caller and the assignees rule applies. The naming is as idempotent as the completion itself - correcting it means reopening the task and ticking it off again. A paired wall display reaches this route too, and only this one of the writing routes (#1209): for it the field is required rather than optional, only the transition into `done` is allowed, and the task has to be visible to the whole household, which answers 404 rather than 403 so an invisible task is not confirmed to exist. Returns `{ data: { id, status, archived_at, next_due_date } }`. `next_due_date` (YYYY-MM-DD) is the due date of the next occurrence still pending - not done and not archived, so one that is `in_progress` counts - when this call completed a recurring task, and `null` in every other case: a task without recurrence, a series that has ended, a status change that is not a transition into `done`, and the `archived` shortcut, which omits the field.
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `display_action` (403, a paired display can only tick a task off), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `display_action` (403, a paired display can only tick a task off), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506), `cross_module_access` (403, only for a connected AI app: the task pays a visit of the household help, so its status belongs to a module no app can be given).
     ///
     /// - Remark: HTTP `PATCH /api/v1/tasks/{id}/status`.
     /// - Remark: Generated from `#/paths//api/v1/tasks/{id}/status/patch(updateTaskStatus)`.
@@ -6528,7 +6392,7 @@ internal enum Operations {
     }
     /// Update shopping item
     ///
-    /// Body: { is_checked?, name?, quantity?, category?, notes?, url?, price_cents?, store_id?, list_id? } - a field that is not sent stays as it is. `list_id` moves the item to another list: it keeps its name, quantity, category, note, link, price and shop, and goes to the end of its category on the list it lands on. `list_id` and `store_id` are positive integers, as a number or a string of digits; anything else and an unknown `list_id` are refused with 400 and nothing changes, as is a move to a list with `accepts_new_items: 0`. If the item is mirrored from a CalDAV list and the target list is mirrored too, its object on the server moves along after the response, unchanged and under the same UID; if the target list is not mirrored, the object is removed on the server and its mirrored tags are dropped. `list_change` in the response names the list the item came from. A case a household member can run into carries a machine-readable `reason` next to `error`: `shopping_item_not_found` (404, the item is gone), `shopping_list_not_found` (400, unknown `list_id`), `shopping_store_not_found` (400, unknown `store_id`), `shopping_category_not_found` (400, unknown `category`). Every shopping route that works on a list answers a missing list with 404 and `reason: "shopping_list_not_found"`. Validation errors carry no `reason`.
+    /// Body: { is_checked?, name?, quantity?, category?, notes?, url?, price_cents?, store_id?, planned_store_id?, list_id? } - a field that is not sent stays as it is. `list_id` moves the item to another list: it keeps its name, quantity, category, note, link, price, shop and planned shop, and goes to the end of its category on the list it lands on. `list_id`, `store_id` and `planned_store_id` are positive integers, as a number or a string of digits; anything else and an unknown `list_id` are refused with 400 and nothing changes, as is a move to a list with `accepts_new_items: 0`. `planned_store_id` is an intention only and is never copied into `store_id` or purchase history. If the item is mirrored from a CalDAV list and the target list is mirrored too, its object on the server moves along after the response, unchanged and under the same UID; if the target list is not mirrored, the object is removed on the server and its mirrored tags are dropped. `list_change` in the response names the list the item came from. A case a household member can run into carries a machine-readable `reason` next to `error`: `shopping_item_not_found` (404, the item is gone), `shopping_list_not_found` (400, unknown `list_id`), `shopping_store_not_found` (400, unknown `store_id` or `planned_store_id`), `shopping_category_not_found` (400, unknown `category`). Every shopping route that works on a list answers a missing list with 404 and `reason: "shopping_list_not_found"`. Validation errors carry no `reason`.
     ///
     /// - Remark: HTTP `PATCH /api/v1/shopping/items/{itemId}`.
     /// - Remark: Generated from `#/paths//api/v1/shopping/items/{itemId}/patch(updateShoppingItem)`.
@@ -7421,10 +7285,17 @@ internal enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/assigned_to`.
                 internal var assignedTo: Swift.Int?
+                /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/source`.
+                internal enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case local = "local"
+                    case google = "google"
+                    case apple = "apple"
+                    case ics = "ics"
+                }
                 /// Only events with this `external_source`: `local`, `google`, `apple`, `ics`. Any other value is ignored, `caldav` included.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/calendar/GET/query/source`.
-                internal var source: Swift.String?
+                internal var source: Operations.ListCalendarEvents.Input.Query.SourcePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
@@ -7436,7 +7307,7 @@ internal enum Operations {
                     from: Swift.String? = nil,
                     to: Swift.String? = nil,
                     assignedTo: Swift.Int? = nil,
-                    source: Swift.String? = nil
+                    source: Operations.ListCalendarEvents.Input.Query.SourcePayload? = nil
                 ) {
                     self.from = from
                     self.to = to
@@ -7624,9 +7495,9 @@ internal enum Operations {
     }
     /// Create calendar event
     ///
-    /// Supports optional document-storage attachments via `attachment_name`, `attachment_mime`, `attachment_size`, and `attachment_data` (base64 data URL). New attachments are linked through `attachment_document_id`; legacy events may still return `attachment_data`. Set `target_caldav_account_id` and `target_caldav_calendar_url` to push the event to a CalDAV calendar (omit or null for a local-only event). A new attachment creates a document in the Documents module and therefore needs write access there (member right, for API tokens a `documents:write` scope); without it any non-empty `attachment_data` is refused with 403 before the event is looked up. Replacing or removing an attachment needs read access to the Documents module and sight of the stored document; otherwise the same 403, and the attachment stays. The 403 bodies carry `reason` `ATTACHMENT_UPLOAD_REFUSED` or `ATTACHMENT_CHANGE_REFUSED`. Saving an event carries its visibility and assignees over to the attachment's document only when the save changes who sees the event (its visibility, or the assignees of an event for assignees); a save of the title, time or other fields leaves the document's visibility and shares alone. It opens the document further only for a caller with write access to documents who can see it and may manage it (its creator - for an attachment the event creator - or an admin); otherwise the document keeps the visibility and shares its owner set, so the save neither opens nor narrows it and removes no share. A new attachment uploaded in the same save to an event the caller did not create is only narrowed to the event, never opened further. The default-assignee sync of connected calendars never changes document rights, with one exception: when the event is visible to its assignees and the document is already shared with selected members, the new assignee is added to those shares. Otherwise nothing changes - no document becomes visible to the family, none is opened, narrowed or made private, and no share is removed. A copy made on split or detach belongs to the owner of its source document. A split or a detach copies the attachment for the new series or event only for such a caller; otherwise the new one has no attachment and the original stays on the original series. `start_datetime` and `end_datetime` take the forms of `CalendarDateOrDateTimeInput`: a value without offset is household wall-clock time, a value with `Z` or a numeric offset is read as an instant and converted into the household time zone (`2026-09-21T16:00:00Z` in a Europe/Berlin household is stored as `2026-09-21T18:00`). For an all-day event only the date of such a value counts. Up to v2.68.0 the offset was dropped and its digits kept as wall-clock time. A `recurrence_rule` whose `UNTIL` day lies before the start day is rejected with 400 (`recurrence_rule: the series ends before the start date.`, `reason: calendar_series_ends_before_start`); an `UNTIL` on the start day is a series with one occurrence and is accepted. PUT checks this only when the request changes the rule or the start day, so an imported series that already carries such a rule stays editable; the start day is compared as the household calendar day, so sending the wall-clock form of a stored instant is not a change. For an event with a time zone of its own, whose stored UTC day differs from its local day, only a changed rule is checked, and only an `UNTIL` before both days is rejected. ICS import and calendar sync do not reject it. An assignee id without an account is rejected with 400 (`An assigned person no longer exists.`). So is an `attachment_data` the route cannot take, with one sentence per case: text that is no base64 data URL (`attachment_data must be a base64 data URL.`), a type off the list (`attachment_data: this file type is not allowed.`), no bytes (`attachment_data: the file is empty.`), more than the upload limit (`attachment_data: the file may be at most 5 MB.`, the number follows `MAX_UPLOAD_MB`) and bytes that do not match the type (`attachment_data: the content does not match the declared file type.`). Nothing is written or uploaded.
+    /// Supports optional document-storage attachments via `attachment_name`, `attachment_mime`, `attachment_size`, and `attachment_data` (base64 data URL). New attachments are linked through `attachment_document_id`; legacy events may still return `attachment_data`. Set `target_caldav_account_id` and `target_caldav_calendar_url` to push the event to a CalDAV calendar (omit or null for a local-only event). A new attachment creates a document in the Documents module and therefore needs write access there (member right, for API tokens a `documents:write` scope); without it any non-empty `attachment_data` is refused with 403 before the event is looked up. Replacing or removing an attachment needs read access to the Documents module and sight of the stored document; otherwise the same 403, and the attachment stays. The 403 bodies carry `reason` `ATTACHMENT_UPLOAD_REFUSED` or `ATTACHMENT_CHANGE_REFUSED`. Saving an event carries its visibility and assignees over to the attachment's document only when the save changes who sees the event (its visibility, or the assignees of an event for assignees); a save of the title, time or other fields leaves the document's visibility and shares alone. It opens the document further only for a caller with write access to documents who can see it and may manage it (its creator - for an attachment the event creator - or an admin); otherwise the document keeps the visibility and shares its owner set, so the save neither opens nor narrows it and removes no share. A new attachment uploaded in the same save to an event the caller did not create is only narrowed to the event, never opened further. The default-assignee sync of connected calendars never changes document rights, with one exception: when the event is visible to its assignees and the document is already shared with selected members, the new assignee is added to those shares. Otherwise nothing changes - no document becomes visible to the family, none is opened, narrowed or made private, and no share is removed. A copy made on split or detach belongs to the owner of its source document. A split or a detach copies the attachment for the new series or event only for such a caller; otherwise the new one has no attachment and the original stays on the original series. `start_datetime` and `end_datetime` take the forms of `CalendarDateOrDateTimeInput`: a value without offset is household wall-clock time, a value with `Z` or a numeric offset is read as an instant and converted into the household time zone (`2026-09-21T16:00:00Z` in a Europe/Berlin household is stored as `2026-09-21T18:00`). For an all-day event only the date of such a value counts. Up to v2.68.0 the offset was dropped and its digits kept as wall-clock time. An `end_datetime` before `start_datetime` is rejected with 400 (`end_datetime: the end cannot be before the start.`, `reason: calendar_end_before_start`) for both timed and all-day events; values with `Z` or an offset are compared as household wall time, which is what gets stored: in the hour a clock change repeats, an end that is later in time but earlier on the clock is rejected too. For all-day events only the date counts. An omitted or null end and an end equal to the start are accepted. PUT checks the resulting pair only when the request changes the start, the end or `all_day`, so an event already stored that way stays editable. A `recurrence_rule` whose `UNTIL` day lies before the start day is rejected with 400 (`recurrence_rule: the series ends before the start date.`, `reason: calendar_series_ends_before_start`); an `UNTIL` on the start day is a series with one occurrence and is accepted. PUT checks this only when the request changes the rule or the start day, so an imported series that already carries such a rule stays editable; the start day is compared as the household calendar day, so sending the wall-clock form of a stored instant is not a change. For an event with a time zone of its own, whose stored UTC day differs from its local day, only a changed rule is checked, and only an `UNTIL` before both days is rejected. ICS import and calendar sync do not reject it. An assignee id without an account is rejected with 400 (`An assigned person no longer exists.`). So is an `attachment_data` the route cannot take, with one sentence per case: text that is no base64 data URL (`attachment_data must be a base64 data URL.`), a type off the list (`attachment_data: this file type is not allowed.`), no bytes (`attachment_data: the file is empty.`), more than the upload limit (`attachment_data: the file may be at most 5 MB.`, the number follows `MAX_UPLOAD_MB`) and bytes that do not match the type (`attachment_data: the content does not match the declared file type.`). Nothing is written or uploaded.
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `calendar_selected_calendar_not_found` (400, the `local_calendar_id` names a local calendar that no longer exists), `calendar_series_no_occurrence` (400, the `recurrence_rule` has no occurrence on or after the start date), `calendar_series_ends_before_start` (400, its `UNTIL` lies before the start day).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `calendar_selected_calendar_not_found` (400, the `local_calendar_id` names a local calendar that no longer exists), `calendar_end_before_start` (400, `end_datetime` lies before `start_datetime`), `calendar_series_no_occurrence` (400, the `recurrence_rule` has no occurrence on or after the start date), `calendar_series_ends_before_start` (400, its `UNTIL` lies before the start day).
     ///
     /// - Remark: HTTP `POST /api/v1/calendar`.
     /// - Remark: Generated from `#/paths//api/v1/calendar/post(createCalendarEvent)`.
@@ -8587,9 +8458,9 @@ internal enum Operations {
     }
     /// Update calendar event
     ///
-    /// Supports document-storage attachments. Omit attachment fields to preserve the current attachment, send new `attachment_data` to create and link a document, or set `remove_attachment` to true to unlink it without deleting the library document. Legacy events may still return `attachment_data`. A recurrence-rule or anchor change that would orphan linked replacements returns 409 with `calendar_override_orphans` and the exact `orphaned_override_count`; retry with the same value in `confirmed_orphan_count` to preserve those replacements as standalone events. The same confirmation is required before assigning an outbound target to a series with linked replacements. Changing a mirrored field (title, description, location, color, all-day, start/end, recurrence) of an event synced to Google pushes the change there, and switching `target_google_calendar_id` moves it to the other Google calendar. The remote call runs after the response and is retried by the next sync run if it fails. PUT stores the validated start and end, exactly as POST does; up to v2.68.0 it wrote the raw request value. `start_datetime` may be omitted to keep it, but an empty or null start is rejected with 400; an empty or null `end_datetime` clears the end. A new attachment creates a document in the Documents module and therefore needs write access there (member right, for API tokens a `documents:write` scope); without it any non-empty `attachment_data` is refused with 403 before the event is looked up. Replacing or removing an attachment needs read access to the Documents module and sight of the stored document; otherwise the same 403, and the attachment stays. The 403 bodies carry `reason` `ATTACHMENT_UPLOAD_REFUSED` or `ATTACHMENT_CHANGE_REFUSED`. Saving an event carries its visibility and assignees over to the attachment's document only when the save changes who sees the event (its visibility, or the assignees of an event for assignees); a save of the title, time or other fields leaves the document's visibility and shares alone. It opens the document further only for a caller with write access to documents who can see it and may manage it (its creator - for an attachment the event creator - or an admin); otherwise the document keeps the visibility and shares its owner set, so the save neither opens nor narrows it and removes no share. A new attachment uploaded in the same save to an event the caller did not create is only narrowed to the event, never opened further. The default-assignee sync of connected calendars never changes document rights, with one exception: when the event is visible to its assignees and the document is already shared with selected members, the new assignee is added to those shares. Otherwise nothing changes - no document becomes visible to the family, none is opened, narrowed or made private, and no share is removed. A copy made on split or detach belongs to the owner of its source document. A split or a detach copies the attachment for the new series or event only for such a caller; otherwise the new one has no attachment and the original stays on the original series. `start_datetime` and `end_datetime` take the forms of `CalendarDateOrDateTimeInput`: a value without offset is household wall-clock time, a value with `Z` or a numeric offset is read as an instant and converted into the household time zone (`2026-09-21T16:00:00Z` in a Europe/Berlin household is stored as `2026-09-21T18:00`). For an all-day event only the date of such a value counts. Up to v2.68.0 the offset was dropped and its digits kept as wall-clock time. A `recurrence_rule` whose `UNTIL` day lies before the start day is rejected with 400 (`recurrence_rule: the series ends before the start date.`, `reason: calendar_series_ends_before_start`); an `UNTIL` on the start day is a series with one occurrence and is accepted. PUT checks this only when the request changes the rule or the start day, so an imported series that already carries such a rule stays editable; the start day is compared as the household calendar day, so sending the wall-clock form of a stored instant is not a change. For an event with a time zone of its own, whose stored UTC day differs from its local day, only a changed rule is checked, and only an `UNTIL` before both days is rejected. ICS import and calendar sync do not reject it. An assignee id without an account is rejected with 400 (`An assigned person no longer exists.`). So is an `attachment_data` the route cannot take, with one sentence per case: text that is no base64 data URL (`attachment_data must be a base64 data URL.`), a type off the list (`attachment_data: this file type is not allowed.`), no bytes (`attachment_data: the file is empty.`), more than the upload limit (`attachment_data: the file may be at most 5 MB.`, the number follows `MAX_UPLOAD_MB`) and bytes that do not match the type (`attachment_data: the content does not match the declared file type.`). Nothing is written or uploaded.
+    /// Supports document-storage attachments. Omit attachment fields to preserve the current attachment, send new `attachment_data` to create and link a document, or set `remove_attachment` to true to unlink it without deleting the library document. Legacy events may still return `attachment_data`. A recurrence-rule or anchor change that would orphan linked replacements returns 409 with `calendar_override_orphans` and the exact `orphaned_override_count`; retry with the same value in `confirmed_orphan_count` to preserve those replacements as standalone events. The same confirmation is required before assigning an outbound target to a series with linked replacements. Changing a mirrored field (title, description, location, color, all-day, start/end, recurrence) of an event synced to Google pushes the change there, and switching `target_google_calendar_id` moves it to the other Google calendar. The remote call runs after the response and is retried by the next sync run if it fails. PUT stores the validated start and end, exactly as POST does; up to v2.68.0 it wrote the raw request value. `start_datetime` may be omitted to keep it, but an empty or null start is rejected with 400; an empty or null `end_datetime` clears the end. A new attachment creates a document in the Documents module and therefore needs write access there (member right, for API tokens a `documents:write` scope); without it any non-empty `attachment_data` is refused with 403 before the event is looked up. Replacing or removing an attachment needs read access to the Documents module and sight of the stored document; otherwise the same 403, and the attachment stays. The 403 bodies carry `reason` `ATTACHMENT_UPLOAD_REFUSED` or `ATTACHMENT_CHANGE_REFUSED`. Saving an event carries its visibility and assignees over to the attachment's document only when the save changes who sees the event (its visibility, or the assignees of an event for assignees); a save of the title, time or other fields leaves the document's visibility and shares alone. It opens the document further only for a caller with write access to documents who can see it and may manage it (its creator - for an attachment the event creator - or an admin); otherwise the document keeps the visibility and shares its owner set, so the save neither opens nor narrows it and removes no share. A new attachment uploaded in the same save to an event the caller did not create is only narrowed to the event, never opened further. The default-assignee sync of connected calendars never changes document rights, with one exception: when the event is visible to its assignees and the document is already shared with selected members, the new assignee is added to those shares. Otherwise nothing changes - no document becomes visible to the family, none is opened, narrowed or made private, and no share is removed. A copy made on split or detach belongs to the owner of its source document. A split or a detach copies the attachment for the new series or event only for such a caller; otherwise the new one has no attachment and the original stays on the original series. `start_datetime` and `end_datetime` take the forms of `CalendarDateOrDateTimeInput`: a value without offset is household wall-clock time, a value with `Z` or a numeric offset is read as an instant and converted into the household time zone (`2026-09-21T16:00:00Z` in a Europe/Berlin household is stored as `2026-09-21T18:00`). For an all-day event only the date of such a value counts. Up to v2.68.0 the offset was dropped and its digits kept as wall-clock time. An `end_datetime` before `start_datetime` is rejected with 400 (`end_datetime: the end cannot be before the start.`, `reason: calendar_end_before_start`) for both timed and all-day events; values with `Z` or an offset are compared as household wall time, which is what gets stored: in the hour a clock change repeats, an end that is later in time but earlier on the clock is rejected too. For all-day events only the date counts. An omitted or null end and an end equal to the start are accepted. PUT checks the resulting pair only when the request changes the start, the end or `all_day`, so an event already stored that way stays editable. A `recurrence_rule` whose `UNTIL` day lies before the start day is rejected with 400 (`recurrence_rule: the series ends before the start date.`, `reason: calendar_series_ends_before_start`); an `UNTIL` on the start day is a series with one occurrence and is accepted. PUT checks this only when the request changes the rule or the start day, so an imported series that already carries such a rule stays editable; the start day is compared as the household calendar day, so sending the wall-clock form of a stored instant is not a change. For an event with a time zone of its own, whose stored UTC day differs from its local day, only a changed rule is checked, and only an `UNTIL` before both days is rejected. ICS import and calendar sync do not reject it. An assignee id without an account is rejected with 400 (`An assigned person no longer exists.`). So is an `attachment_data` the route cannot take, with one sentence per case: text that is no base64 data URL (`attachment_data must be a base64 data URL.`), a type off the list (`attachment_data: this file type is not allowed.`), no bytes (`attachment_data: the file is empty.`), more than the upload limit (`attachment_data: the file may be at most 5 MB.`, the number follows `MAX_UPLOAD_MB`) and bytes that do not match the type (`attachment_data: the content does not match the declared file type.`). Nothing is written or uploaded.
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `not_owner` (403, without the module's `*_edit_others` capability only events you created or are assigned to can be changed or deleted - R23), `calendar_event_not_found` (404, the event does not exist or is not visible to the caller), `calendar_selected_calendar_not_found` (400, the `local_calendar_id` names a local calendar that no longer exists), `calendar_series_no_occurrence` (400, the `recurrence_rule` has no occurrence on or after the start date), `calendar_series_ends_before_start` (400, its `UNTIL` lies before the start day), `calendar_series_changed` (409, the series changed several times while attachment copies were uploaded; nothing is saved, the request may be sent again).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `not_owner` (403, without the module's `*_edit_others` capability only events you created or are assigned to can be changed or deleted - R23), `calendar_event_not_found` (404, the event does not exist or is not visible to the caller), `calendar_selected_calendar_not_found` (400, the `local_calendar_id` names a local calendar that no longer exists), `calendar_end_before_start` (400, `end_datetime` lies before `start_datetime`), `calendar_series_no_occurrence` (400, the `recurrence_rule` has no occurrence on or after the start date), `calendar_series_ends_before_start` (400, its `UNTIL` lies before the start day), `calendar_series_changed` (409, the series changed several times while attachment copies were uploaded; nothing is saved, the request may be sent again), `calendar_icloud_removal_needs_visibility` (400, `remove_from_icloud` for an event everyone sees), `calendar_icloud_part_of_series` (409, the event is one changed occurrence and shares its iCloud entry with its series), `calendar_icloud_not_connected` (409, no iCloud connection is set up, or the entry there is not known).
     ///
     /// - Remark: HTTP `PUT /api/v1/calendar/{id}`.
     /// - Remark: Generated from `#/paths//api/v1/calendar/{id}/put(updateCalendarEvent)`.
@@ -8866,7 +8737,7 @@ internal enum Operations {
                     self.body = body
                 }
             }
-            /// Linked occurrence replacements require exact-count orphan confirmation, or the document storage settings changed while an attachment was uploaded (`storage_code` `DOCUMENT_STORAGE_CONFIG_CHANGED`); nothing is saved, the uploaded file is removed again and the request may be sent again, or the series changed several times while the attachment copies for its linked replacements were uploaded (reason `calendar_series_changed`); nothing is saved, the copies are removed again and the request may be sent again
+            /// Linked occurrence replacements require exact-count orphan confirmation, or the document storage settings changed while an attachment was uploaded (`storage_code` `DOCUMENT_STORAGE_CONFIG_CHANGED`); nothing is saved, the uploaded file is removed again and the request may be sent again, or the series changed several times while the attachment copies for its linked replacements were uploaded (reason `calendar_series_changed`); nothing is saved, the copies are removed again and the request may be sent again, or `remove_from_icloud` cannot be carried out
             ///
             /// - Remark: Generated from `#/paths//api/v1/calendar/{id}/put(updateCalendarEvent)/responses/409`.
             ///
@@ -8945,9 +8816,9 @@ internal enum Operations {
     }
     /// Delete calendar event
     ///
-    /// An event mirrored to Google Calendar is deleted there as well. The remote call runs after the response; if it fails, the next sync run retries it.
+    /// An event mirrored to Google Calendar is deleted there as well. The remote call runs after the response; if it fails, the next sync run retries it. The same holds for CalDAV and iCloud, where a series and its changed occurrences are one object: deleting the series removes them all, and a changed occurrence cannot be deleted on its own (409).
     ///
-    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `not_owner` (403, without the module's `*_edit_others` capability only events you created or are assigned to can be changed or deleted - R23), `calendar_event_not_found` (404, the event does not exist or is not visible to the caller).
+    /// A refusal a user can reach carries a `reason` next to `error` (#1909): `not_owner` (403, without the module's `*_edit_others` capability only events you created or are assigned to can be changed or deleted - R23), `calendar_event_not_found` (404, the event does not exist or is not visible to the caller), `calendar_foreign_series_occurrence` (409, a changed occurrence of a series in a synced calendar).
     ///
     /// - Remark: HTTP `DELETE /api/v1/calendar/{id}`.
     /// - Remark: Generated from `#/paths//api/v1/calendar/{id}/delete(deleteCalendarEvent)`.
@@ -9187,6 +9058,57 @@ internal enum Operations {
                     }
                 }
             }
+            internal struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/calendar/{id}/DELETE/responses/409/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/v1/calendar/{id}/DELETE/responses/409/content/application\/json`.
+                    case json(Components.Schemas.ApiError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Components.Schemas.ApiError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.DeleteCalendarEvent.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.DeleteCalendarEvent.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// A changed occurrence of a series in a synced CalDAV or iCloud calendar (reason `calendar_foreign_series_occurrence`). Nothing was deleted; `foreign_series_id` of `GET /calendar/{id}` names the series.
+            ///
+            /// - Remark: Generated from `#/paths//api/v1/calendar/{id}/delete(deleteCalendarEvent)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.DeleteCalendarEvent.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            internal var conflict: Operations.DeleteCalendarEvent.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Internal server error
             ///
             /// - Remark: Generated from `#/paths//api/v1/calendar/{id}/delete(deleteCalendarEvent)/responses/500`.
@@ -9282,6 +9204,7 @@ internal enum Operations {
                     case fastingGoal = "fasting_goal"
                     case fastingNextStart = "fasting_next_start"
                     case shoppingMoveReturned = "shopping_move_returned"
+                    case meal = "meal"
                 }
                 /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/types`.
                 internal typealias TypesPayload = [Operations.ListUpcomingReminders.Input.Query.TypesPayloadPayload]
@@ -9289,10 +9212,14 @@ internal enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/types`.
                 internal var types: Operations.ListUpcomingReminders.Input.Query.TypesPayload?
+                /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/audience`.
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
+                }
                 /// `household` asks for the version for a shared surface; it carries no reminders, as in `GET /reminders/pending`. Anything else means the personal version.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/upcoming/GET/query/audience`.
-                internal var audience: Swift.String?
+                internal var audience: Operations.ListUpcomingReminders.Input.Query.AudiencePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
@@ -9304,7 +9231,7 @@ internal enum Operations {
                     from: Swift.String,
                     to: Swift.String,
                     types: Operations.ListUpcomingReminders.Input.Query.TypesPayload? = nil,
-                    audience: Swift.String? = nil
+                    audience: Operations.ListUpcomingReminders.Input.Query.AudiencePayload? = nil
                 ) {
                     self.from = from
                     self.to = to
@@ -9524,15 +9451,19 @@ internal enum Operations {
         internal struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query`.
             internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query/audience`.
+                internal enum AudiencePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case household = "household"
+                }
                 /// `household` asks for the version for a shared surface; it carries no reminders. Anything else means the personal version.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/reminders/pending/GET/query/audience`.
-                internal var audience: Swift.String?
+                internal var audience: Operations.ListPendingReminders.Input.Query.AudiencePayload?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
                 ///   - audience: `household` asks for the version for a shared surface; it carries no reminders. Anything else means the personal version.
-                internal init(audience: Swift.String? = nil) {
+                internal init(audience: Operations.ListPendingReminders.Input.Query.AudiencePayload? = nil) {
                     self.audience = audience
                 }
             }
