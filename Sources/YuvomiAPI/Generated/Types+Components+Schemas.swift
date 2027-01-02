@@ -156,6 +156,51 @@ extension Components {
                 case avatarData = "avatar_data"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/AvailabilityStatus`.
+        internal struct AvailabilityStatus: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/user_id`.
+            internal var userId: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/state`.
+            internal var state: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/note`.
+            internal var note: Swift.String?
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/expires_at`.
+            internal var expiresAt: Foundation.Date
+            /// ISO-8601 UTC timestamp
+            ///
+            /// - Remark: Generated from `#/components/schemas/AvailabilityStatus/updated_at`.
+            internal var updatedAt: Foundation.Date
+            /// Creates a new `AvailabilityStatus`.
+            ///
+            /// - Parameters:
+            ///   - userId:
+            ///   - state:
+            ///   - note:
+            ///   - expiresAt: ISO-8601 UTC timestamp
+            ///   - updatedAt: ISO-8601 UTC timestamp
+            internal init(
+                userId: Swift.Int,
+                state: Swift.String,
+                note: Swift.String? = nil,
+                expiresAt: Foundation.Date,
+                updatedAt: Foundation.Date
+            ) {
+                self.userId = userId
+                self.state = state
+                self.note = note
+                self.expiresAt = expiresAt
+                self.updatedAt = updatedAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case userId = "user_id"
+                case state
+                case note
+                case expiresAt = "expires_at"
+                case updatedAt = "updated_at"
+            }
+        }
         /// A calendar date or date-time as stored and returned. Events created or edited through the API or the app carry household wall-clock time; events that came in through calendar sync (CalDAV, Google, Outlook, ICS) keep the instant they arrived with, including its Z or numeric offset.
         ///
         /// - Remark: Generated from `#/components/schemas/CalendarDateOrDateTime`.
@@ -304,6 +349,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/countdown`.
             internal var countdown: Swift.Int?
+            /// 1 when the event displays as a thin marker band.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/is_marker`.
+            internal var isMarker: Swift.Int?
             /// The primary assignee.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/assigned_to`.
@@ -338,6 +387,8 @@ extension Components {
             internal var externalSource: Swift.String?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/external_calendar_id`.
             internal var externalCalendarId: Swift.String?
+            /// Address of the event in its CalDAV or iCloud calendar. Null unless the caller may write the calendar.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// The event status an ICS subscription, CalDAV or iCloud reports: `TENTATIVE`, `CONFIRMED` or `CANCELLED`, null when the provider sends none and for every other event. A `CANCELLED` event stays in the calendar answers but reminds no one and is left out of `GET /calendar/upcoming`, the dashboard and the countdowns.
@@ -348,6 +399,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/subscription_id`.
             internal var subscriptionId: Swift.Int?
+            /// 1 when that subscription is shared with the household, 0 when only its owner sees its events - `visibility` does not say so, it is `all` either way. Null for an event of no subscription. Not part of `GET /calendar/upcoming` and `GET /dashboard`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/subscription_shared`.
+            internal var subscriptionShared: Swift.Int?
             /// The synced calendar the event came from.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/calendar_ref_id`.
@@ -366,14 +421,20 @@ extension Components {
             internal var sourceCalendarName: Swift.String?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/source_calendar_color`.
             internal var sourceCalendarColor: Swift.String?
+            /// The Google calendar the event is sent to. Null unless the caller may write the calendar.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/target_google_calendar_id`.
             internal var targetGoogleCalendarId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of the CalDAV calendar the event is sent to. Null unless the caller may write the calendar.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/target_caldav_calendar_url`.
             internal var targetCaldavCalendarUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/target_outlook_account_id`.
             internal var targetOutlookAccountId: Swift.Int?
+            /// The Outlook calendar the event is sent to. Null unless the caller may write the calendar.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/target_outlook_calendar_id`.
             internal var targetOutlookCalendarId: Swift.String?
             /// 1 once a synced event was edited in Yuvomi.
@@ -396,7 +457,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/outbound_attempts`.
             internal var outboundAttempts: Swift.Int?
-            /// Bookkeeping of the sync; says nothing a client acts on.
+            /// Bookkeeping of the sync; says nothing a client acts on. Null unless the caller may write the calendar.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/outbound_move_to`.
             internal var outboundMoveTo: Swift.String?
@@ -404,10 +465,26 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/housekeeping_visit_id`.
             internal var housekeepingVisitId: Swift.Int?
+            /// Only in `GET /calendar/{id}`, and only as true: the event is a changed occurrence of a series in a synced CalDAV or iCloud calendar. The provider keeps both in one object, so `DELETE /calendar/{id}` answers 409 with reason `calendar_foreign_series_occurrence`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/foreign_series_occurrence`.
+            internal var foreignSeriesOccurrence: Swift.Bool?
+            /// Only next to `foreign_series_occurrence`: the event id of the series, which can be deleted as a whole. Null when the caller may not see or change it, or when only occurrences of the series are known.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/foreign_series_id`.
+            internal var foreignSeriesId: Swift.Int?
             /// Only on an event generated from the birthdays module.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/birthday_name`.
             internal var birthdayName: Swift.String?
+            /// Only on a generated event, and only as true: the caller is assigned because the birthday of someone else names them, which gives no right to change the event.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/named_in_birthday`.
+            internal var namedInBirthday: Swift.Bool?
+            /// Only on a changed occurrence of a synced birthday that a sync imported: the people the birthday names, for a person filter. They are not assigned to the occurrence and get no right to change it. Empty when the birthday names nobody.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/birthday_person_ids`.
+            internal var birthdayPersonIds: [Swift.Int]?
             /// Only on a generated event. Null when the year of birth is unknown.
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/birthday_date`.
@@ -480,6 +557,18 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/attachment_data`.
             internal var attachmentData: Swift.String?
+            /// Only present, and then `true`, while an event of the single iCloud connection waits for iCloud to delete it there (`remove_from_icloud`). Changes no longer go to iCloud.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/icloud_removal_pending`.
+            internal var icloudRemovalPending: Swift.Bool?
+            /// Only present, and then `true`, after iCloud refused to delete the event and nothing is tried any more. It is still in iCloud, and changes do not go there until `remove_from_icloud` is sent again (`true`: try again, `false`: give the removal up) or everyone may see the event.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/icloud_removal_refused`.
+            internal var icloudRemovalRefused: Swift.Bool?
+            /// True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. Asked at `reminder_owner_id`. A reminder on a series is one row that notifies once, so it is true only at the occurrence the reminder belongs to: the first one that starts at or after it. Present in the answers that know the caller.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEvent/has_reminder`.
+            internal var hasReminder: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/CalendarEvent/series_id`.
             internal var seriesId: Swift.Int?
             /// The original occurrence, as RFC 5545 RECURRENCE-ID (#2034): `YYYY-MM-DD` for an all-day series, `YYYY-MM-DDTHH:MM:SSZ` (the original start in UTC) for a series with a time zone, `YYYY-MM-DDTHH:MM:SS` (floating wall time) for a local series without one. Up to v2.78.0 a timed occurrence was named by a `YYYY-MM-DD` day; linked occurrences stored before the change may still carry that form.
@@ -519,6 +608,7 @@ extension Components {
             ///   - recurrenceRule: RRULE of the series, null for a single event. On an expanded occurrence the rule of its series. A synchronized series may carry more than the vocabulary the API accepts.
             ///   - visibility:
             ///   - countdown: 1 when the event shows as a countdown.
+            ///   - isMarker: 1 when the event displays as a thin marker band.
             ///   - assignedTo: The primary assignee.
             ///   - assignedName: Name of `assigned_to`.
             ///   - assignedColor: Colour of `assigned_to`.
@@ -529,28 +619,33 @@ extension Components {
             ///   - updatedAt: UTC instant with `Z`, to the second.
             ///   - externalSource: Where the event lives. `local` also for one sent to a provider that has not come back from the sync yet, and for an imported one.
             ///   - externalCalendarId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the event in its CalDAV or iCloud calendar. Null unless the caller may write the calendar.
             ///   - providerStatus: The event status an ICS subscription, CalDAV or iCloud reports: `TENTATIVE`, `CONFIRMED` or `CANCELLED`, null when the provider sends none and for every other event. A `CANCELLED` event stays in the calendar answers but reminds no one and is left out of `GET /calendar/upcoming`, the dashboard and the countdowns.
             ///   - subscriptionId: The ICS subscription the event came from.
+            ///   - subscriptionShared: 1 when that subscription is shared with the household, 0 when only its owner sees its events - `visibility` does not say so, it is `all` either way. Null for an event of no subscription. Not part of `GET /calendar/upcoming` and `GET /dashboard`.
             ///   - calendarRefId: The synced calendar the event came from.
             ///   - caldavAccountId:
             ///   - calName: Name of the synced calendar or ICS subscription.
             ///   - sourceCalendarRefId: The synced calendar, also for an event still waiting for its upload.
             ///   - sourceCalendarName:
             ///   - sourceCalendarColor:
-            ///   - targetGoogleCalendarId:
+            ///   - targetGoogleCalendarId: The Google calendar the event is sent to. Null unless the caller may write the calendar.
             ///   - targetCaldavAccountId:
-            ///   - targetCaldavCalendarUrl:
+            ///   - targetCaldavCalendarUrl: Address of the CalDAV calendar the event is sent to. Null unless the caller may write the calendar.
             ///   - targetOutlookAccountId:
-            ///   - targetOutlookCalendarId:
+            ///   - targetOutlookCalendarId: The Outlook calendar the event is sent to. Null unless the caller may write the calendar.
             ///   - userModified: 1 once a synced event was edited in Yuvomi.
             ///   - colorModified: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seriesAuthored: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
-            ///   - outboundMoveTo: Bookkeeping of the sync; says nothing a client acts on.
+            ///   - outboundMoveTo: Bookkeeping of the sync; says nothing a client acts on. Null unless the caller may write the calendar.
             ///   - housekeepingVisitId: The housekeeping visit behind the event. `GET /calendar/{id}` fills it, the other answers carry null.
+            ///   - foreignSeriesOccurrence: Only in `GET /calendar/{id}`, and only as true: the event is a changed occurrence of a series in a synced CalDAV or iCloud calendar. The provider keeps both in one object, so `DELETE /calendar/{id}` answers 409 with reason `calendar_foreign_series_occurrence`.
+            ///   - foreignSeriesId: Only next to `foreign_series_occurrence`: the event id of the series, which can be deleted as a whole. Null when the caller may not see or change it, or when only occurrences of the series are known.
             ///   - birthdayName: Only on an event generated from the birthdays module.
+            ///   - namedInBirthday: Only on a generated event, and only as true: the caller is assigned because the birthday of someone else names them, which gives no right to change the event.
+            ///   - birthdayPersonIds: Only on a changed occurrence of a synced birthday that a sync imported: the people the birthday names, for a person filter. They are not assigned to the occurrence and get no right to change it. Empty when the birthday names nobody.
             ///   - birthdayDate: Only on a generated event. Null when the year of birth is unknown.
             ///   - birthdayEventKind: Only on a generated event.
             ///   - nameDay: `MM-DD`, only on a generated event.
@@ -569,6 +664,9 @@ extension Components {
             ///   - attachmentPreviewUrl: Null whenever attachment_document_id is null.
             ///   - attachmentDownloadUrl: Null whenever attachment_document_id is null.
             ///   - attachmentData: Legacy attachment data URL. Null for attachments linked through attachment_document_id.
+            ///   - icloudRemovalPending: Only present, and then `true`, while an event of the single iCloud connection waits for iCloud to delete it there (`remove_from_icloud`). Changes no longer go to iCloud.
+            ///   - icloudRemovalRefused: Only present, and then `true`, after iCloud refused to delete the event and nothing is tried any more. It is still in iCloud, and changes do not go there until `remove_from_icloud` is sent again (`true`: try again, `false`: give the removal up) or everyone may see the event.
+            ///   - hasReminder: True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. Asked at `reminder_owner_id`. A reminder on a series is one row that notifies once, so it is true only at the occurrence the reminder belongs to: the first one that starts at or after it. Present in the answers that know the caller.
             ///   - seriesId:
             ///   - recurrenceId: The original occurrence, as RFC 5545 RECURRENCE-ID (#2034): `YYYY-MM-DD` for an all-day series, `YYYY-MM-DDTHH:MM:SSZ` (the original start in UTC) for a series with a time zone, `YYYY-MM-DDTHH:MM:SS` (floating wall time) for a local series without one. Up to v2.78.0 a timed occurrence was named by a `YYYY-MM-DD` day; linked occurrences stored before the change may still carry that form.
             ///   - isOccurrenceOverride:
@@ -592,6 +690,7 @@ extension Components {
                 recurrenceRule: Swift.String? = nil,
                 visibility: Swift.String? = nil,
                 countdown: Swift.Int? = nil,
+                isMarker: Swift.Int? = nil,
                 assignedTo: Swift.Int? = nil,
                 assignedName: Swift.String? = nil,
                 assignedColor: Swift.String? = nil,
@@ -605,6 +704,7 @@ extension Components {
                 externalObjectUrl: Swift.String? = nil,
                 providerStatus: Swift.String? = nil,
                 subscriptionId: Swift.Int? = nil,
+                subscriptionShared: Swift.Int? = nil,
                 calendarRefId: Swift.Int? = nil,
                 caldavAccountId: Swift.Int? = nil,
                 calName: Swift.String? = nil,
@@ -623,7 +723,11 @@ extension Components {
                 outboundAttempts: Swift.Int? = nil,
                 outboundMoveTo: Swift.String? = nil,
                 housekeepingVisitId: Swift.Int? = nil,
+                foreignSeriesOccurrence: Swift.Bool? = nil,
+                foreignSeriesId: Swift.Int? = nil,
                 birthdayName: Swift.String? = nil,
+                namedInBirthday: Swift.Bool? = nil,
+                birthdayPersonIds: [Swift.Int]? = nil,
                 birthdayDate: Swift.String? = nil,
                 birthdayEventKind: Swift.String? = nil,
                 nameDay: Swift.String? = nil,
@@ -642,6 +746,9 @@ extension Components {
                 attachmentPreviewUrl: Swift.String? = nil,
                 attachmentDownloadUrl: Swift.String? = nil,
                 attachmentData: Swift.String? = nil,
+                icloudRemovalPending: Swift.Bool? = nil,
+                icloudRemovalRefused: Swift.Bool? = nil,
+                hasReminder: Swift.Bool? = nil,
                 seriesId: Swift.Int? = nil,
                 recurrenceId: Swift.String? = nil,
                 isOccurrenceOverride: Swift.Bool? = nil,
@@ -665,6 +772,7 @@ extension Components {
                 self.recurrenceRule = recurrenceRule
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isMarker = isMarker
                 self.assignedTo = assignedTo
                 self.assignedName = assignedName
                 self.assignedColor = assignedColor
@@ -678,6 +786,7 @@ extension Components {
                 self.externalObjectUrl = externalObjectUrl
                 self.providerStatus = providerStatus
                 self.subscriptionId = subscriptionId
+                self.subscriptionShared = subscriptionShared
                 self.calendarRefId = calendarRefId
                 self.caldavAccountId = caldavAccountId
                 self.calName = calName
@@ -696,7 +805,11 @@ extension Components {
                 self.outboundAttempts = outboundAttempts
                 self.outboundMoveTo = outboundMoveTo
                 self.housekeepingVisitId = housekeepingVisitId
+                self.foreignSeriesOccurrence = foreignSeriesOccurrence
+                self.foreignSeriesId = foreignSeriesId
                 self.birthdayName = birthdayName
+                self.namedInBirthday = namedInBirthday
+                self.birthdayPersonIds = birthdayPersonIds
                 self.birthdayDate = birthdayDate
                 self.birthdayEventKind = birthdayEventKind
                 self.nameDay = nameDay
@@ -715,6 +828,9 @@ extension Components {
                 self.attachmentPreviewUrl = attachmentPreviewUrl
                 self.attachmentDownloadUrl = attachmentDownloadUrl
                 self.attachmentData = attachmentData
+                self.icloudRemovalPending = icloudRemovalPending
+                self.icloudRemovalRefused = icloudRemovalRefused
+                self.hasReminder = hasReminder
                 self.seriesId = seriesId
                 self.recurrenceId = recurrenceId
                 self.isOccurrenceOverride = isOccurrenceOverride
@@ -739,6 +855,7 @@ extension Components {
                 case recurrenceRule = "recurrence_rule"
                 case visibility
                 case countdown
+                case isMarker = "is_marker"
                 case assignedTo = "assigned_to"
                 case assignedName = "assigned_name"
                 case assignedColor = "assigned_color"
@@ -752,6 +869,7 @@ extension Components {
                 case externalObjectUrl = "external_object_url"
                 case providerStatus = "provider_status"
                 case subscriptionId = "subscription_id"
+                case subscriptionShared = "subscription_shared"
                 case calendarRefId = "calendar_ref_id"
                 case caldavAccountId = "caldav_account_id"
                 case calName = "cal_name"
@@ -770,7 +888,11 @@ extension Components {
                 case outboundAttempts = "outbound_attempts"
                 case outboundMoveTo = "outbound_move_to"
                 case housekeepingVisitId = "housekeeping_visit_id"
+                case foreignSeriesOccurrence = "foreign_series_occurrence"
+                case foreignSeriesId = "foreign_series_id"
                 case birthdayName = "birthday_name"
+                case namedInBirthday = "named_in_birthday"
+                case birthdayPersonIds = "birthday_person_ids"
                 case birthdayDate = "birthday_date"
                 case birthdayEventKind = "birthday_event_kind"
                 case nameDay = "name_day"
@@ -789,6 +911,9 @@ extension Components {
                 case attachmentPreviewUrl = "attachment_preview_url"
                 case attachmentDownloadUrl = "attachment_download_url"
                 case attachmentData = "attachment_data"
+                case icloudRemovalPending = "icloud_removal_pending"
+                case icloudRemovalRefused = "icloud_removal_refused"
+                case hasReminder = "has_reminder"
                 case seriesId = "series_id"
                 case recurrenceId = "recurrence_id"
                 case isOccurrenceOverride = "is_occurrence_override"
@@ -1166,6 +1291,126 @@ extension Components {
                 case updatedAt = "updated_at"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/DashboardBudgetTile`.
+        internal struct DashboardBudgetTile: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTile/topExpenseCategory`.
+            internal var topExpenseCategory: Swift.String?
+            /// The category's current display name; a client ignores it for a built-in category and translates from the key instead. Null when there is no top expense or the category's key no longer exists.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTile/topExpenseCategoryName`.
+            internal var topExpenseCategoryName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTile/topExpenseAmount`.
+            internal var topExpenseAmount: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTile/topExpenses`.
+            internal var topExpenses: [Components.Schemas.DashboardBudgetTopExpense]
+            /// A container of undocumented properties.
+            internal var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+            /// Creates a new `DashboardBudgetTile`.
+            ///
+            /// - Parameters:
+            ///   - topExpenseCategory:
+            ///   - topExpenseCategoryName: The category's current display name; a client ignores it for a built-in category and translates from the key instead. Null when there is no top expense or the category's key no longer exists.
+            ///   - topExpenseAmount:
+            ///   - topExpenses:
+            ///   - additionalProperties: A container of undocumented properties.
+            internal init(
+                topExpenseCategory: Swift.String? = nil,
+                topExpenseCategoryName: Swift.String? = nil,
+                topExpenseAmount: Swift.Double,
+                topExpenses: [Components.Schemas.DashboardBudgetTopExpense],
+                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
+            ) {
+                self.topExpenseCategory = topExpenseCategory
+                self.topExpenseCategoryName = topExpenseCategoryName
+                self.topExpenseAmount = topExpenseAmount
+                self.topExpenses = topExpenses
+                self.additionalProperties = additionalProperties
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case topExpenseCategory
+                case topExpenseCategoryName
+                case topExpenseAmount
+                case topExpenses
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.topExpenseCategory = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .topExpenseCategory
+                )
+                self.topExpenseCategoryName = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .topExpenseCategoryName
+                )
+                self.topExpenseAmount = try container.decode(
+                    Swift.Double.self,
+                    forKey: .topExpenseAmount
+                )
+                self.topExpenses = try container.decode(
+                    [Components.Schemas.DashboardBudgetTopExpense].self,
+                    forKey: .topExpenses
+                )
+                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
+                    "topExpenseCategory",
+                    "topExpenseCategoryName",
+                    "topExpenseAmount",
+                    "topExpenses"
+                ])
+            }
+            internal func encode(to encoder: any Swift.Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encodeIfPresent(
+                    self.topExpenseCategory,
+                    forKey: .topExpenseCategory
+                )
+                try container.encodeIfPresent(
+                    self.topExpenseCategoryName,
+                    forKey: .topExpenseCategoryName
+                )
+                try container.encode(
+                    self.topExpenseAmount,
+                    forKey: .topExpenseAmount
+                )
+                try container.encode(
+                    self.topExpenses,
+                    forKey: .topExpenses
+                )
+                try encoder.encodeAdditionalProperties(additionalProperties)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DashboardBudgetTopExpense`.
+        internal struct DashboardBudgetTopExpense: Codable, Hashable, Sendable {
+            /// The category key, part of the `/api/v1` contract.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTopExpense/category`.
+            internal var category: Swift.String
+            /// The category's current display name. A client translates a built-in category from its key and ignores this field for it; it is meant for a category of the household's own, which has no translation key. Null when the category key no longer exists.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTopExpense/categoryName`.
+            internal var categoryName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/DashboardBudgetTopExpense/amount`.
+            internal var amount: Swift.Double
+            /// Creates a new `DashboardBudgetTopExpense`.
+            ///
+            /// - Parameters:
+            ///   - category: The category key, part of the `/api/v1` contract.
+            ///   - categoryName: The category's current display name. A client translates a built-in category from its key and ignores this field for it; it is meant for a category of the household's own, which has no translation key. Null when the category key no longer exists.
+            ///   - amount:
+            internal init(
+                category: Swift.String,
+                categoryName: Swift.String? = nil,
+                amount: Swift.Double
+            ) {
+                self.category = category
+                self.categoryName = categoryName
+                self.amount = amount
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case category
+                case categoryName
+                case amount
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/DashboardCountdown`.
         internal struct DashboardCountdown: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DashboardCountdown/source`.
@@ -1291,6 +1536,119 @@ extension Components {
                 case reminderAnchorStart = "reminder_anchor_start"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/DashboardHealth`.
+        internal struct DashboardHealth: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/hasMeds`.
+            internal var hasMeds: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/dosesTotal`.
+            internal var dosesTotal: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/dosesTaken`.
+            internal var dosesTaken: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/dosesSkipped`.
+            internal var dosesSkipped: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/nextDose`.
+            internal var nextDose: Components.Schemas.DashboardHealthNextDose?
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/lowStockCount`.
+            internal var lowStockCount: Swift.Int
+            /// Household members with an active care grant for the caller who have at least one open dose today. Empty when the caller has no grant, the module is denied, or audience=household.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardHealth/caredFor`.
+            internal var caredFor: [Components.Schemas.DashboardHealthCaredFor]?
+            /// Creates a new `DashboardHealth`.
+            ///
+            /// - Parameters:
+            ///   - hasMeds:
+            ///   - dosesTotal:
+            ///   - dosesTaken:
+            ///   - dosesSkipped:
+            ///   - nextDose:
+            ///   - lowStockCount:
+            ///   - caredFor: Household members with an active care grant for the caller who have at least one open dose today. Empty when the caller has no grant, the module is denied, or audience=household.
+            internal init(
+                hasMeds: Swift.Bool,
+                dosesTotal: Swift.Int,
+                dosesTaken: Swift.Int,
+                dosesSkipped: Swift.Int,
+                nextDose: Components.Schemas.DashboardHealthNextDose? = nil,
+                lowStockCount: Swift.Int,
+                caredFor: [Components.Schemas.DashboardHealthCaredFor]? = nil
+            ) {
+                self.hasMeds = hasMeds
+                self.dosesTotal = dosesTotal
+                self.dosesTaken = dosesTaken
+                self.dosesSkipped = dosesSkipped
+                self.nextDose = nextDose
+                self.lowStockCount = lowStockCount
+                self.caredFor = caredFor
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case hasMeds
+                case dosesTotal
+                case dosesTaken
+                case dosesSkipped
+                case nextDose
+                case lowStockCount
+                case caredFor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DashboardHealthCaredFor`.
+        internal struct DashboardHealthCaredFor: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthCaredFor/userId`.
+            internal var userId: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthCaredFor/displayName`.
+            internal var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthCaredFor/openCount`.
+            internal var openCount: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthCaredFor/nextDose`.
+            internal var nextDose: Components.Schemas.DashboardHealthNextDose?
+            /// Creates a new `DashboardHealthCaredFor`.
+            ///
+            /// - Parameters:
+            ///   - userId:
+            ///   - displayName:
+            ///   - openCount:
+            ///   - nextDose:
+            internal init(
+                userId: Swift.Int,
+                displayName: Swift.String,
+                openCount: Swift.Int,
+                nextDose: Components.Schemas.DashboardHealthNextDose? = nil
+            ) {
+                self.userId = userId
+                self.displayName = displayName
+                self.openCount = openCount
+                self.nextDose = nextDose
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case userId
+                case displayName
+                case openCount
+                case nextDose
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DashboardHealthNextDose`.
+        internal struct DashboardHealthNextDose: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthNextDose/name`.
+            internal var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/DashboardHealthNextDose/time`.
+            internal var time: Swift.String
+            /// Creates a new `DashboardHealthNextDose`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - time:
+            internal init(
+                name: Swift.String,
+                time: Swift.String
+            ) {
+                self.name = name
+                self.time = time
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case name
+                case time
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/DashboardHousekeeping`.
         internal struct DashboardHousekeeping: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DashboardHousekeeping/configured`.
@@ -1370,12 +1728,24 @@ extension Components {
             internal var recipeId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/recurrence_template_id`.
             internal var recurrenceTemplateId: Swift.Int?
+            /// The day the weekly series planned this meal for; it stays when the meal is moved.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardMeal/recurrence_date`.
+            internal var recurrenceDate: Swift.String?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/cook_user_id`.
             internal var cookUserId: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/cook_name`.
             internal var cookName: Swift.String?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/cook_color`.
             internal var cookColor: Swift.String?
+            /// Own start time `HH:MM`; `null`: the default of the meal type.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardMeal/start_time`.
+            internal var startTime: Swift.String?
+            /// Own duration; `null`: the default.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardMeal/duration_minutes`.
+            internal var durationMinutes: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/recipe_has_image`.
             internal var recipeHasImage: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DashboardMeal/recipe_has_own_image`.
@@ -1399,9 +1769,12 @@ extension Components {
             ///   - recipeUrl:
             ///   - recipeId:
             ///   - recurrenceTemplateId:
+            ///   - recurrenceDate: The day the weekly series planned this meal for; it stays when the meal is moved.
             ///   - cookUserId:
             ///   - cookName:
             ///   - cookColor:
+            ///   - startTime: Own start time `HH:MM`; `null`: the default of the meal type.
+            ///   - durationMinutes: Own duration; `null`: the default.
             ///   - recipeHasImage:
             ///   - recipeHasOwnImage:
             ///   - recipeImageVersion:
@@ -1417,9 +1790,12 @@ extension Components {
                 recipeUrl: Swift.String? = nil,
                 recipeId: Swift.Int? = nil,
                 recurrenceTemplateId: Swift.Int? = nil,
+                recurrenceDate: Swift.String? = nil,
                 cookUserId: Swift.Int? = nil,
                 cookName: Swift.String? = nil,
                 cookColor: Swift.String? = nil,
+                startTime: Swift.String? = nil,
+                durationMinutes: Swift.Int? = nil,
                 recipeHasImage: Swift.Int? = nil,
                 recipeHasOwnImage: Swift.Int? = nil,
                 recipeImageVersion: Swift.String? = nil,
@@ -1435,9 +1811,12 @@ extension Components {
                 self.recipeUrl = recipeUrl
                 self.recipeId = recipeId
                 self.recurrenceTemplateId = recurrenceTemplateId
+                self.recurrenceDate = recurrenceDate
                 self.cookUserId = cookUserId
                 self.cookName = cookName
                 self.cookColor = cookColor
+                self.startTime = startTime
+                self.durationMinutes = durationMinutes
                 self.recipeHasImage = recipeHasImage
                 self.recipeHasOwnImage = recipeHasOwnImage
                 self.recipeImageVersion = recipeImageVersion
@@ -1454,9 +1833,12 @@ extension Components {
                 case recipeUrl = "recipe_url"
                 case recipeId = "recipe_id"
                 case recurrenceTemplateId = "recurrence_template_id"
+                case recurrenceDate = "recurrence_date"
                 case cookUserId = "cook_user_id"
                 case cookName = "cook_name"
                 case cookColor = "cook_color"
+                case startTime = "start_time"
+                case durationMinutes = "duration_minutes"
                 case recipeHasImage = "recipe_has_image"
                 case recipeHasOwnImage = "recipe_has_own_image"
                 case recipeImageVersion = "recipe_image_version"
@@ -1962,7 +2344,7 @@ extension Components {
                 case canEdit = "can_edit"
             }
         }
-        /// Every field listed here stays in the response without access to its module, in its empty form; only `shoppingTile` comes and goes. Depending on module access the response can carry further fields that are not listed here (at the moment `budget`, `health` and `fasting`): they are no part of this contract, and a client ignores what it does not know.
+        /// Every field listed here stays in the response without access to its module, in its empty form; only `shoppingTile` comes and goes. Depending on module access the response can carry further fields that are not listed here (at the moment `fasting`): they are no part of this contract, and a client ignores what it does not know. Of `budget` only the `topExpense*` fields are part of it.
         ///
         /// - Remark: Generated from `#/components/schemas/DashboardResponse`.
         internal struct DashboardResponse: Codable, Hashable, Sendable {
@@ -1972,6 +2354,8 @@ extension Components {
             internal var upcomingEvents: [Components.Schemas.CalendarEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyEvents`.
             internal var familyEvents: [Components.Schemas.CalendarEvent]
+            /// - Remark: Generated from `#/components/schemas/DashboardResponse/familyStatuses`.
+            internal var familyStatuses: [Components.Schemas.AvailabilityStatus]?
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/weekEvents`.
             internal var weekEvents: [Components.Schemas.DashboardWeekEvent]
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/birthdays`.
@@ -2026,10 +2410,14 @@ extension Components {
             internal var countdownTotal: Swift.Int
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/quicklinks`.
             internal var quicklinks: [Components.Schemas.DashboardQuickLink]
+            /// - Remark: Generated from `#/components/schemas/DashboardResponse/budget`.
+            internal var budget: Components.Schemas.DashboardBudgetTile?
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/splitBalance`.
             internal var splitBalance: Components.Schemas.DashboardSplitBalance
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/rewards`.
             internal var rewards: Components.Schemas.DashboardRewards
+            /// - Remark: Generated from `#/components/schemas/DashboardResponse/health`.
+            internal var health: Components.Schemas.DashboardHealth?
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/nutrition`.
             internal var nutrition: Components.Schemas.DashboardNutrition
             /// - Remark: Generated from `#/components/schemas/DashboardResponse/housekeeping`.
@@ -2050,6 +2438,7 @@ extension Components {
             ///   - users:
             ///   - upcomingEvents:
             ///   - familyEvents:
+            ///   - familyStatuses:
             ///   - weekEvents:
             ///   - birthdays:
             ///   - birthdayCount: Persons, whereas `birthdayTotal` counts occasions.
@@ -2072,8 +2461,10 @@ extension Components {
             ///   - countdowns:
             ///   - countdownTotal:
             ///   - quicklinks:
+            ///   - budget:
             ///   - splitBalance:
             ///   - rewards:
+            ///   - health:
             ///   - nutrition:
             ///   - housekeeping:
             ///   - wastePickups:
@@ -2084,6 +2475,7 @@ extension Components {
                 users: [Components.Schemas.DashboardUser],
                 upcomingEvents: [Components.Schemas.CalendarEvent],
                 familyEvents: [Components.Schemas.CalendarEvent],
+                familyStatuses: [Components.Schemas.AvailabilityStatus]? = nil,
                 weekEvents: [Components.Schemas.DashboardWeekEvent],
                 birthdays: [Components.Schemas.DashboardBirthday],
                 birthdayCount: Swift.Int,
@@ -2106,8 +2498,10 @@ extension Components {
                 countdowns: [Components.Schemas.DashboardCountdown],
                 countdownTotal: Swift.Int,
                 quicklinks: [Components.Schemas.DashboardQuickLink],
+                budget: Components.Schemas.DashboardBudgetTile? = nil,
                 splitBalance: Components.Schemas.DashboardSplitBalance,
                 rewards: Components.Schemas.DashboardRewards,
+                health: Components.Schemas.DashboardHealth? = nil,
                 nutrition: Components.Schemas.DashboardNutrition,
                 housekeeping: Components.Schemas.DashboardHousekeeping,
                 wastePickups: [Components.Schemas.DashboardWastePickup],
@@ -2118,6 +2512,7 @@ extension Components {
                 self.users = users
                 self.upcomingEvents = upcomingEvents
                 self.familyEvents = familyEvents
+                self.familyStatuses = familyStatuses
                 self.weekEvents = weekEvents
                 self.birthdays = birthdays
                 self.birthdayCount = birthdayCount
@@ -2140,8 +2535,10 @@ extension Components {
                 self.countdowns = countdowns
                 self.countdownTotal = countdownTotal
                 self.quicklinks = quicklinks
+                self.budget = budget
                 self.splitBalance = splitBalance
                 self.rewards = rewards
+                self.health = health
                 self.nutrition = nutrition
                 self.housekeeping = housekeeping
                 self.wastePickups = wastePickups
@@ -2153,6 +2550,7 @@ extension Components {
                 case users
                 case upcomingEvents
                 case familyEvents
+                case familyStatuses
                 case weekEvents
                 case birthdays
                 case birthdayCount
@@ -2175,8 +2573,10 @@ extension Components {
                 case countdowns
                 case countdownTotal
                 case quicklinks
+                case budget
                 case splitBalance
                 case rewards
+                case health
                 case nutrition
                 case housekeeping
                 case wastePickups
@@ -2196,6 +2596,10 @@ extension Components {
                 self.familyEvents = try container.decode(
                     [Components.Schemas.CalendarEvent].self,
                     forKey: .familyEvents
+                )
+                self.familyStatuses = try container.decodeIfPresent(
+                    [Components.Schemas.AvailabilityStatus].self,
+                    forKey: .familyStatuses
                 )
                 self.weekEvents = try container.decode(
                     [Components.Schemas.DashboardWeekEvent].self,
@@ -2285,6 +2689,10 @@ extension Components {
                     [Components.Schemas.DashboardQuickLink].self,
                     forKey: .quicklinks
                 )
+                self.budget = try container.decodeIfPresent(
+                    Components.Schemas.DashboardBudgetTile.self,
+                    forKey: .budget
+                )
                 self.splitBalance = try container.decode(
                     Components.Schemas.DashboardSplitBalance.self,
                     forKey: .splitBalance
@@ -2292,6 +2700,10 @@ extension Components {
                 self.rewards = try container.decode(
                     Components.Schemas.DashboardRewards.self,
                     forKey: .rewards
+                )
+                self.health = try container.decodeIfPresent(
+                    Components.Schemas.DashboardHealth.self,
+                    forKey: .health
                 )
                 self.nutrition = try container.decode(
                     Components.Schemas.DashboardNutrition.self,
@@ -2317,6 +2729,7 @@ extension Components {
                     "users",
                     "upcomingEvents",
                     "familyEvents",
+                    "familyStatuses",
                     "weekEvents",
                     "birthdays",
                     "birthdayCount",
@@ -2339,8 +2752,10 @@ extension Components {
                     "countdowns",
                     "countdownTotal",
                     "quicklinks",
+                    "budget",
                     "splitBalance",
                     "rewards",
+                    "health",
                     "nutrition",
                     "housekeeping",
                     "wastePickups",
@@ -2361,6 +2776,10 @@ extension Components {
                 try container.encode(
                     self.familyEvents,
                     forKey: .familyEvents
+                )
+                try container.encodeIfPresent(
+                    self.familyStatuses,
+                    forKey: .familyStatuses
                 )
                 try container.encode(
                     self.weekEvents,
@@ -2450,6 +2869,10 @@ extension Components {
                     self.quicklinks,
                     forKey: .quicklinks
                 )
+                try container.encodeIfPresent(
+                    self.budget,
+                    forKey: .budget
+                )
                 try container.encode(
                     self.splitBalance,
                     forKey: .splitBalance
@@ -2457,6 +2880,10 @@ extension Components {
                 try container.encode(
                     self.rewards,
                     forKey: .rewards
+                )
+                try container.encodeIfPresent(
+                    self.health,
+                    forKey: .health
                 )
                 try container.encode(
                     self.nutrition,
@@ -2507,6 +2934,10 @@ extension Components {
                 internal var sortOrder: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/DashboardRewards/StandingsPayload/balance`.
                 internal var balance: Swift.Int
+                /// The reward the member saves for; null without a chosen goal.
+                ///
+                /// - Remark: Generated from `#/components/schemas/DashboardRewards/StandingsPayload/goal_id`.
+                internal var goalId: Swift.Int?
                 /// Creates a new `StandingsPayloadPayload`.
                 ///
                 /// - Parameters:
@@ -2517,6 +2948,7 @@ extension Components {
                 ///   - familyRole:
                 ///   - sortOrder:
                 ///   - balance:
+                ///   - goalId: The reward the member saves for; null without a chosen goal.
                 internal init(
                     id: Swift.Int,
                     displayName: Swift.String,
@@ -2524,7 +2956,8 @@ extension Components {
                     avatarData: Swift.String? = nil,
                     familyRole: Swift.String,
                     sortOrder: Swift.Int? = nil,
-                    balance: Swift.Int
+                    balance: Swift.Int,
+                    goalId: Swift.Int? = nil
                 ) {
                     self.id = id
                     self.displayName = displayName
@@ -2533,6 +2966,7 @@ extension Components {
                     self.familyRole = familyRole
                     self.sortOrder = sortOrder
                     self.balance = balance
+                    self.goalId = goalId
                 }
                 internal enum CodingKeys: String, CodingKey {
                     case id
@@ -2542,6 +2976,7 @@ extension Components {
                     case familyRole = "family_role"
                     case sortOrder = "sort_order"
                     case balance
+                    case goalId = "goal_id"
                 }
             }
             /// - Remark: Generated from `#/components/schemas/DashboardRewards/standings`.
@@ -3065,6 +3500,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/countdown`.
             internal var countdown: Swift.Int
+            /// 1 when the task is a routine (#1713).
+            ///
+            /// - Remark: Generated from `#/components/schemas/DashboardTask/is_routine`.
+            internal var isRoutine: Swift.Int?
             /// 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/locked`.
@@ -3093,6 +3532,8 @@ extension Components {
             internal var externalUid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/DashboardTask/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
@@ -3103,6 +3544,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of that list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/DashboardTask/target_caldav_list_url`.
             internal var targetCaldavListUrl: Swift.String?
             /// Bookkeeping of the sync; says nothing a client acts on.
@@ -3162,6 +3605,7 @@ extension Components {
             ///   - points:
             ///   - visibility:
             ///   - countdown: 1 when the task shows as a countdown.
+            ///   - isRoutine: 1 when the task is a routine (#1713).
             ///   - locked: 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///   - sortOrder: Rank in the hand order of the category, null without a rank.
             ///   - archivedAt: UTC instant with `Z`, null while the task is not filed away.
@@ -3170,10 +3614,10 @@ extension Components {
             ///   - externalSource: `caldav` for a task that lives on a CalDAV reminder list.
             ///   - externalUid:
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write tasks.
             ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
-            ///   - targetCaldavListUrl:
+            ///   - targetCaldavListUrl: Address of that list. Null unless the caller may write tasks.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seenOnServer: Bookkeeping of the sync; says nothing a client acts on.
@@ -3204,6 +3648,7 @@ extension Components {
                 points: Swift.Int,
                 visibility: Swift.String,
                 countdown: Swift.Int,
+                isRoutine: Swift.Int? = nil,
                 locked: Swift.Int,
                 sortOrder: Swift.Int? = nil,
                 archivedAt: Foundation.Date? = nil,
@@ -3246,6 +3691,7 @@ extension Components {
                 self.points = points
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isRoutine = isRoutine
                 self.locked = locked
                 self.sortOrder = sortOrder
                 self.archivedAt = archivedAt
@@ -3289,6 +3735,7 @@ extension Components {
                 case points
                 case visibility
                 case countdown
+                case isRoutine = "is_routine"
                 case locked
                 case sortOrder = "sort_order"
                 case archivedAt = "archived_at"
@@ -3678,6 +4125,14 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LocalCalendarListItem/feed_url`.
             internal var feedUrl: Swift.String?
+            /// Household members the app preselects for a new event in this calendar, in the order chosen.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LocalCalendarListItem/default_assignee_user_ids`.
+            internal var defaultAssigneeUserIds: [Swift.Int]?
+            /// The visibility the app preselects for a new event in this calendar.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LocalCalendarListItem/default_visibility`.
+            internal var defaultVisibility: Swift.String?
             /// Events of this calendar the caller can see.
             ///
             /// - Remark: Generated from `#/components/schemas/LocalCalendarListItem/event_count`.
@@ -3694,6 +4149,8 @@ extension Components {
             ///   - sortOrder:
             ///   - feedToken: Null without an active feed, and always for anyone but an administrator.
             ///   - feedUrl: Null without an active feed, and always for anyone but an administrator.
+            ///   - defaultAssigneeUserIds: Household members the app preselects for a new event in this calendar, in the order chosen.
+            ///   - defaultVisibility: The visibility the app preselects for a new event in this calendar.
             ///   - eventCount: Events of this calendar the caller can see.
             ///   - uploadsToIcloud:
             internal init(
@@ -3704,6 +4161,8 @@ extension Components {
                 sortOrder: Swift.Int,
                 feedToken: Swift.String? = nil,
                 feedUrl: Swift.String? = nil,
+                defaultAssigneeUserIds: [Swift.Int]? = nil,
+                defaultVisibility: Swift.String? = nil,
                 eventCount: Swift.Int,
                 uploadsToIcloud: Swift.Bool
             ) {
@@ -3714,6 +4173,8 @@ extension Components {
                 self.sortOrder = sortOrder
                 self.feedToken = feedToken
                 self.feedUrl = feedUrl
+                self.defaultAssigneeUserIds = defaultAssigneeUserIds
+                self.defaultVisibility = defaultVisibility
                 self.eventCount = eventCount
                 self.uploadsToIcloud = uploadsToIcloud
             }
@@ -3725,6 +4186,8 @@ extension Components {
                 case sortOrder = "sort_order"
                 case feedToken = "feed_token"
                 case feedUrl = "feed_url"
+                case defaultAssigneeUserIds = "default_assignee_user_ids"
+                case defaultVisibility = "default_visibility"
                 case eventCount = "event_count"
                 case uploadsToIcloud = "uploads_to_icloud"
             }
@@ -4027,11 +4490,15 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/PendingReminder/prevention_subject_name`.
             internal var preventionSubjectName: Swift.String?
+            /// Only set on `meal` reminders: the short note shown with it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PendingReminder/note`.
+            internal var note: Swift.String?
             /// Only on `shopping_move_returned`.
             ///
             /// - Remark: Generated from `#/components/schemas/PendingReminder/move_notice`.
             internal var moveNotice: Components.Schemas.ReminderMoveNotice?
-            /// Only on `shopping_move_returned`, while the list still exists.
+            /// On `shopping_move_returned` (while the list still exists) and on `meal` (`/meals?open=<id>&date=<day of the meal>`).
             ///
             /// - Remark: Generated from `#/components/schemas/PendingReminder/target_url`.
             internal var targetUrl: Swift.String?
@@ -4051,8 +4518,9 @@ extension Components {
             ///   - cycleAnchorKind: On `cycle_period`: whether this is the caller's own cycle or one passed on to a partner.
             ///   - cycleOwnerName: Only on a `partner_period` row.
             ///   - preventionSubjectName: Only on an inherited `health_prevention_due` row.
+            ///   - note: Only set on `meal` reminders: the short note shown with it.
             ///   - moveNotice: Only on `shopping_move_returned`.
-            ///   - targetUrl: Only on `shopping_move_returned`, while the list still exists.
+            ///   - targetUrl: On `shopping_move_returned` (while the list still exists) and on `meal` (`/meals?open=<id>&date=<day of the meal>`).
             internal init(
                 id: Swift.Int,
                 entityType: Swift.String,
@@ -4067,6 +4535,7 @@ extension Components {
                 cycleAnchorKind: Swift.String? = nil,
                 cycleOwnerName: Swift.String? = nil,
                 preventionSubjectName: Swift.String? = nil,
+                note: Swift.String? = nil,
                 moveNotice: Components.Schemas.ReminderMoveNotice? = nil,
                 targetUrl: Swift.String? = nil
             ) {
@@ -4083,6 +4552,7 @@ extension Components {
                 self.cycleAnchorKind = cycleAnchorKind
                 self.cycleOwnerName = cycleOwnerName
                 self.preventionSubjectName = preventionSubjectName
+                self.note = note
                 self.moveNotice = moveNotice
                 self.targetUrl = targetUrl
             }
@@ -4100,6 +4570,7 @@ extension Components {
                 case cycleAnchorKind = "cycle_anchor_kind"
                 case cycleOwnerName = "cycle_owner_name"
                 case preventionSubjectName = "prevention_subject_name"
+                case note
                 case moveNotice = "move_notice"
                 case targetUrl = "target_url"
             }
@@ -4283,25 +4754,31 @@ extension Components {
                 internal var before: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/ShoppingCheckedDeleteResponse/list_change/after`.
                 internal var after: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/ShoppingCheckedDeleteResponse/list_change/estimates_moved`.
+                internal var estimatesMoved: Swift.Bool?
                 /// Creates a new `ListChangePayload`.
                 ///
                 /// - Parameters:
                 ///   - listId:
                 ///   - before:
                 ///   - after:
+                ///   - estimatesMoved:
                 internal init(
                     listId: Swift.Int,
                     before: Swift.Int? = nil,
-                    after: Swift.Int? = nil
+                    after: Swift.Int? = nil,
+                    estimatesMoved: Swift.Bool? = nil
                 ) {
                     self.listId = listId
                     self.before = before
                     self.after = after
+                    self.estimatesMoved = estimatesMoved
                 }
                 internal enum CodingKeys: String, CodingKey {
                     case listId = "list_id"
                     case before
                     case after
+                    case estimatesMoved = "estimates_moved"
                 }
             }
             /// As in `ShoppingListChange`. `before` and `after` are null when the list does not exist.
@@ -4353,8 +4830,16 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/price_cents`.
             internal var priceCents: Swift.Int?
+            /// Estimated price based on the most recent purchase of an item with the same name, in cents.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ShoppingItem/estimated_price_cents`.
+            internal var estimatedPriceCents: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/store_id`.
             internal var storeId: Swift.Int?
+            /// Planned shop where the household intends to buy this item (#2825). Never copied into store_id or purchase history.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ShoppingItem/planned_store_id`.
+            internal var plannedStoreId: Swift.Int?
             /// Rank within the category of this list.
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/sort_order`.
@@ -4375,6 +4860,8 @@ extension Components {
             internal var externalSource: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write shopping.
+            ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ShoppingItem/outbound_dirty`.
@@ -4405,7 +4892,9 @@ extension Components {
             ///   - notes:
             ///   - url:
             ///   - priceCents: What was paid, in whole cents.
+            ///   - estimatedPriceCents: Estimated price based on the most recent purchase of an item with the same name, in cents.
             ///   - storeId:
+            ///   - plannedStoreId: Planned shop where the household intends to buy this item (#2825). Never copied into store_id or purchase history.
             ///   - sortOrder: Rank within the category of this list.
             ///   - addedFromMeal: The meal the item was transferred from.
             ///   - createdAt:
@@ -4413,7 +4902,7 @@ extension Components {
             ///   - externalUid:
             ///   - externalSource: `local`, or `caldav` on an item mirrored from a CalDAV list.
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write shopping.
             ///   - outboundDirty:
             ///   - outboundAttempts:
             ///   - outboundMove:
@@ -4431,7 +4920,9 @@ extension Components {
                 notes: Swift.String? = nil,
                 url: Swift.String? = nil,
                 priceCents: Swift.Int? = nil,
+                estimatedPriceCents: Swift.Int? = nil,
                 storeId: Swift.Int? = nil,
+                plannedStoreId: Swift.Int? = nil,
                 sortOrder: Swift.Int,
                 addedFromMeal: Swift.Int? = nil,
                 createdAt: Foundation.Date,
@@ -4457,7 +4948,9 @@ extension Components {
                 self.notes = notes
                 self.url = url
                 self.priceCents = priceCents
+                self.estimatedPriceCents = estimatedPriceCents
                 self.storeId = storeId
+                self.plannedStoreId = plannedStoreId
                 self.sortOrder = sortOrder
                 self.addedFromMeal = addedFromMeal
                 self.createdAt = createdAt
@@ -4484,7 +4977,9 @@ extension Components {
                 case notes
                 case url
                 case priceCents = "price_cents"
+                case estimatedPriceCents = "estimated_price_cents"
                 case storeId = "store_id"
+                case plannedStoreId = "planned_store_id"
                 case sortOrder = "sort_order"
                 case addedFromMeal = "added_from_meal"
                 case createdAt = "created_at"
@@ -4524,6 +5019,59 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/url`.
             internal var url: Swift.String?
+            /// Optional planned shop id: a positive integer or a string of decimal digits without a leading zero. `null` or an empty string means none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/planned_store_id`.
+            internal struct PlannedStoreIdPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/planned_store_id/value1`.
+                internal var value1: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/planned_store_id/value2`.
+                internal var value2: Swift.String?
+                /// Creates a new `PlannedStoreIdPayload`.
+                ///
+                /// - Parameters:
+                ///   - value1:
+                ///   - value2:
+                internal init(
+                    value1: Swift.Int? = nil,
+                    value2: Swift.String? = nil
+                ) {
+                    self.value1 = value1
+                    self.value2 = value2
+                }
+                internal init(from decoder: any Swift.Decoder) throws {
+                    var errors: [any Swift.Error] = []
+                    do {
+                        self.value1 = try decoder.decodeFromSingleValueContainer()
+                    } catch {
+                        errors.append(error)
+                    }
+                    do {
+                        self.value2 = try decoder.decodeFromSingleValueContainer()
+                    } catch {
+                        errors.append(error)
+                    }
+                    try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                        [
+                            self.value1,
+                            self.value2
+                        ],
+                        type: Self.self,
+                        codingPath: decoder.codingPath,
+                        errors: errors
+                    )
+                }
+                internal func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                        self.value1,
+                        self.value2
+                    ])
+                }
+            }
+            /// Optional planned shop id: a positive integer or a string of decimal digits without a leading zero. `null` or an empty string means none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ShoppingItemCreateInput/planned_store_id`.
+            internal var plannedStoreId: Components.Schemas.ShoppingItemCreateInput.PlannedStoreIdPayload?
             /// Creates a new `ShoppingItemCreateInput`.
             ///
             /// - Parameters:
@@ -4532,18 +5080,21 @@ extension Components {
             ///   - category: The name of an existing category, otherwise 400. Without it (or `null`, `""`), `Sonstiges` while the household has that category, else the last one in shop order.
             ///   - notes:
             ///   - url: http or https only, checked by the route after trimming; `null` or `""` means none.
+            ///   - plannedStoreId: Optional planned shop id: a positive integer or a string of decimal digits without a leading zero. `null` or an empty string means none.
             internal init(
                 name: Swift.String,
                 quantity: Swift.String? = nil,
                 category: Swift.String? = nil,
                 notes: Swift.String? = nil,
-                url: Swift.String? = nil
+                url: Swift.String? = nil,
+                plannedStoreId: Components.Schemas.ShoppingItemCreateInput.PlannedStoreIdPayload? = nil
             ) {
                 self.name = name
                 self.quantity = quantity
                 self.category = category
                 self.notes = notes
                 self.url = url
+                self.plannedStoreId = plannedStoreId
             }
             internal enum CodingKeys: String, CodingKey {
                 case name
@@ -4551,6 +5102,7 @@ extension Components {
                 case category
                 case notes
                 case url
+                case plannedStoreId = "planned_store_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/ShoppingItemDeleteResponse`.
@@ -4710,25 +5262,33 @@ extension Components {
             internal var before: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ShoppingListChange/after`.
             internal var after: Swift.Int
+            /// Present when the write changed the estimated price of another unpriced item of this list: reload it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ShoppingListChange/estimates_moved`.
+            internal var estimatesMoved: Swift.Bool?
             /// Creates a new `ShoppingListChange`.
             ///
             /// - Parameters:
             ///   - listId:
             ///   - before:
             ///   - after:
+            ///   - estimatesMoved: Present when the write changed the estimated price of another unpriced item of this list: reload it.
             internal init(
                 listId: Swift.Int,
                 before: Swift.Int,
-                after: Swift.Int
+                after: Swift.Int,
+                estimatesMoved: Swift.Bool? = nil
             ) {
                 self.listId = listId
                 self.before = before
                 self.after = after
+                self.estimatesMoved = estimatesMoved
             }
             internal enum CodingKeys: String, CodingKey {
                 case listId = "list_id"
                 case before
                 case after
+                case estimatesMoved = "estimates_moved"
             }
         }
         /// Fields the schema does not name are ignored.
@@ -5160,6 +5720,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Task/countdown`.
             internal var countdown: Swift.Int
+            /// 1 when the task is a routine (#1713).
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/is_routine`.
+            internal var isRoutine: Swift.Int?
             /// 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///
             /// - Remark: Generated from `#/components/schemas/Task/locked`.
@@ -5188,6 +5752,8 @@ extension Components {
             internal var externalUid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Task/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/Task/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
@@ -5198,6 +5764,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Task/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of that list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/Task/target_caldav_list_url`.
             internal var targetCaldavListUrl: Swift.String?
             /// Bookkeeping of the sync; says nothing a client acts on.
@@ -5226,6 +5794,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Task/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Task/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/Task/tags`.
@@ -5273,6 +5853,7 @@ extension Components {
             ///   - points:
             ///   - visibility:
             ///   - countdown: 1 when the task shows as a countdown.
+            ///   - isRoutine: 1 when the task is a routine (#1713).
             ///   - locked: 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///   - sortOrder: Rank in the hand order of the category, null without a rank.
             ///   - archivedAt: UTC instant with `Z`, null while the task is not filed away.
@@ -5281,10 +5862,10 @@ extension Components {
             ///   - externalSource: `caldav` for a task that lives on a CalDAV reminder list.
             ///   - externalUid:
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write tasks.
             ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
-            ///   - targetCaldavListUrl:
+            ///   - targetCaldavListUrl: Address of that list. Null unless the caller may write tasks.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seenOnServer: Bookkeeping of the sync; says nothing a client acts on.
@@ -5292,6 +5873,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -5319,6 +5903,7 @@ extension Components {
                 points: Swift.Int,
                 visibility: Swift.String,
                 countdown: Swift.Int,
+                isRoutine: Swift.Int? = nil,
                 locked: Swift.Int,
                 sortOrder: Swift.Int? = nil,
                 archivedAt: Foundation.Date? = nil,
@@ -5338,6 +5923,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -5365,6 +5953,7 @@ extension Components {
                 self.points = points
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isRoutine = isRoutine
                 self.locked = locked
                 self.sortOrder = sortOrder
                 self.archivedAt = archivedAt
@@ -5384,6 +5973,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -5412,6 +6004,7 @@ extension Components {
                 case points
                 case visibility
                 case countdown
+                case isRoutine = "is_routine"
                 case locked
                 case sortOrder = "sort_order"
                 case archivedAt = "archived_at"
@@ -5431,6 +6024,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
@@ -5623,6 +6219,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/countdown`.
             internal var countdown: Swift.Int
+            /// 1 when the task is a routine (#1713).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/is_routine`.
+            internal var isRoutine: Swift.Int?
             /// 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/locked`.
@@ -5651,6 +6251,8 @@ extension Components {
             internal var externalUid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskDetail/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
@@ -5661,6 +6263,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of that list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/target_caldav_list_url`.
             internal var targetCaldavListUrl: Swift.String?
             /// Bookkeeping of the sync; says nothing a client acts on.
@@ -5689,6 +6293,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskDetail/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/tags`.
@@ -5713,6 +6329,80 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDetail/rotation_next_user`.
             internal var rotationNextUser: Swift.Int?
+            /// On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/last_completion`.
+            internal struct LastCompletionPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/last_completion/completed_at`.
+                internal var completedAt: Foundation.Date?
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/last_completion/person_name`.
+                internal var personName: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/last_completion/source`.
+                internal var source: Swift.String?
+                /// Creates a new `LastCompletionPayload`.
+                ///
+                /// - Parameters:
+                ///   - completedAt:
+                ///   - personName:
+                ///   - source:
+                internal init(
+                    completedAt: Foundation.Date? = nil,
+                    personName: Swift.String? = nil,
+                    source: Swift.String? = nil
+                ) {
+                    self.completedAt = completedAt
+                    self.personName = personName
+                    self.source = source
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case completedAt = "completed_at"
+                    case personName = "person_name"
+                    case source
+                }
+            }
+            /// On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/last_completion`.
+            internal var lastCompletion: Components.Schemas.TaskDetail.LastCompletionPayload?
+            /// The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/synced_list`.
+            internal struct SyncedListPayload: Codable, Hashable, Sendable {
+                /// Value of the filter `synced_list` of `GET /tasks`.
+                ///
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/synced_list/id`.
+                internal var id: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/synced_list/name`.
+                internal var name: Swift.String
+                /// Name of the account, only where another list the caller sees has the same name.
+                ///
+                /// - Remark: Generated from `#/components/schemas/TaskDetail/synced_list/account_name`.
+                internal var accountName: Swift.String?
+                /// Creates a new `SyncedListPayload`.
+                ///
+                /// - Parameters:
+                ///   - id: Value of the filter `synced_list` of `GET /tasks`.
+                ///   - name:
+                ///   - accountName: Name of the account, only where another list the caller sees has the same name.
+                internal init(
+                    id: Swift.Int,
+                    name: Swift.String,
+                    accountName: Swift.String? = nil
+                ) {
+                    self.id = id
+                    self.name = name
+                    self.accountName = accountName
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case id
+                    case name
+                    case accountName = "account_name"
+                }
+            }
+            /// The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDetail/synced_list`.
+            internal var syncedList: Components.Schemas.TaskDetail.SyncedListPayload?
             /// - Remark: Generated from `#/components/schemas/TaskDetail/subtasks`.
             internal var subtasks: [Components.Schemas.Task]
             /// Linked documents the caller may see. Null without access to the Documents module: not told, which is not the same as 0.
@@ -5746,6 +6436,7 @@ extension Components {
             ///   - points:
             ///   - visibility:
             ///   - countdown: 1 when the task shows as a countdown.
+            ///   - isRoutine: 1 when the task is a routine (#1713).
             ///   - locked: 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///   - sortOrder: Rank in the hand order of the category, null without a rank.
             ///   - archivedAt: UTC instant with `Z`, null while the task is not filed away.
@@ -5754,10 +6445,10 @@ extension Components {
             ///   - externalSource: `caldav` for a task that lives on a CalDAV reminder list.
             ///   - externalUid:
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write tasks.
             ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
-            ///   - targetCaldavListUrl:
+            ///   - targetCaldavListUrl: Address of that list. Null unless the caller may write tasks.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seenOnServer: Bookkeeping of the sync; says nothing a client acts on.
@@ -5765,12 +6456,17 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
             ///   - rotationLastPosition: The pointer: the pool position that received the last occurrence, null before the first hand-over.
             ///   - rotationPool: Member ids in delivery order, deactivated members included, null when the task does not rotate.
             ///   - rotationNextUser: The member the next occurrence goes to, by the same rule that hands it out; null when rotation is off or no member can take it.
+            ///   - lastCompletion: On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///   - syncedList: The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
             ///   - subtasks:
             ///   - documentCount: Linked documents the caller may see. Null without access to the Documents module: not told, which is not the same as 0.
             ///   - documents: Null without access to the Documents module: not told, which is not the same as an empty list.
@@ -5795,6 +6491,7 @@ extension Components {
                 points: Swift.Int,
                 visibility: Swift.String,
                 countdown: Swift.Int,
+                isRoutine: Swift.Int? = nil,
                 locked: Swift.Int,
                 sortOrder: Swift.Int? = nil,
                 archivedAt: Foundation.Date? = nil,
@@ -5814,12 +6511,17 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
                 rotationLastPosition: Swift.Int? = nil,
                 rotationPool: [Swift.Int]? = nil,
                 rotationNextUser: Swift.Int? = nil,
+                lastCompletion: Components.Schemas.TaskDetail.LastCompletionPayload? = nil,
+                syncedList: Components.Schemas.TaskDetail.SyncedListPayload? = nil,
                 subtasks: [Components.Schemas.Task],
                 documentCount: Swift.Int? = nil,
                 documents: [Components.Schemas.TaskLinkedDocument]? = nil
@@ -5844,6 +6546,7 @@ extension Components {
                 self.points = points
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isRoutine = isRoutine
                 self.locked = locked
                 self.sortOrder = sortOrder
                 self.archivedAt = archivedAt
@@ -5863,12 +6566,17 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
                 self.rotationLastPosition = rotationLastPosition
                 self.rotationPool = rotationPool
                 self.rotationNextUser = rotationNextUser
+                self.lastCompletion = lastCompletion
+                self.syncedList = syncedList
                 self.subtasks = subtasks
                 self.documentCount = documentCount
                 self.documents = documents
@@ -5894,6 +6602,7 @@ extension Components {
                 case points
                 case visibility
                 case countdown
+                case isRoutine = "is_routine"
                 case locked
                 case sortOrder = "sort_order"
                 case archivedAt = "archived_at"
@@ -5913,12 +6622,17 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
                 case rotationLastPosition = "rotation_last_position"
                 case rotationPool = "rotation_pool"
                 case rotationNextUser = "rotation_next_user"
+                case lastCompletion = "last_completion"
+                case syncedList = "synced_list"
                 case subtasks
                 case documentCount = "document_count"
                 case documents
@@ -6072,6 +6786,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/countdown`.
             internal var countdown: Swift.Int
+            /// 1 when the task is a routine (#1713).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/is_routine`.
+            internal var isRoutine: Swift.Int?
             /// 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/locked`.
@@ -6100,6 +6818,8 @@ extension Components {
             internal var externalUid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskListItem/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
@@ -6110,6 +6830,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of that list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/target_caldav_list_url`.
             internal var targetCaldavListUrl: Swift.String?
             /// Bookkeeping of the sync; says nothing a client acts on.
@@ -6138,6 +6860,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskListItem/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/tags`.
@@ -6162,6 +6896,80 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/rotation_next_user`.
             internal var rotationNextUser: Swift.Int?
+            /// On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/last_completion`.
+            internal struct LastCompletionPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/last_completion/completed_at`.
+                internal var completedAt: Foundation.Date?
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/last_completion/person_name`.
+                internal var personName: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/last_completion/source`.
+                internal var source: Swift.String?
+                /// Creates a new `LastCompletionPayload`.
+                ///
+                /// - Parameters:
+                ///   - completedAt:
+                ///   - personName:
+                ///   - source:
+                internal init(
+                    completedAt: Foundation.Date? = nil,
+                    personName: Swift.String? = nil,
+                    source: Swift.String? = nil
+                ) {
+                    self.completedAt = completedAt
+                    self.personName = personName
+                    self.source = source
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case completedAt = "completed_at"
+                    case personName = "person_name"
+                    case source
+                }
+            }
+            /// On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/last_completion`.
+            internal var lastCompletion: Components.Schemas.TaskListItem.LastCompletionPayload?
+            /// The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/synced_list`.
+            internal struct SyncedListPayload: Codable, Hashable, Sendable {
+                /// Value of the filter `synced_list` of `GET /tasks`.
+                ///
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/synced_list/id`.
+                internal var id: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/synced_list/name`.
+                internal var name: Swift.String
+                /// Name of the account, only where another list the caller sees has the same name.
+                ///
+                /// - Remark: Generated from `#/components/schemas/TaskListItem/synced_list/account_name`.
+                internal var accountName: Swift.String?
+                /// Creates a new `SyncedListPayload`.
+                ///
+                /// - Parameters:
+                ///   - id: Value of the filter `synced_list` of `GET /tasks`.
+                ///   - name:
+                ///   - accountName: Name of the account, only where another list the caller sees has the same name.
+                internal init(
+                    id: Swift.Int,
+                    name: Swift.String,
+                    accountName: Swift.String? = nil
+                ) {
+                    self.id = id
+                    self.name = name
+                    self.accountName = accountName
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case id
+                    case name
+                    case accountName = "account_name"
+                }
+            }
+            /// The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/synced_list`.
+            internal var syncedList: Components.Schemas.TaskListItem.SyncedListPayload?
             /// - Remark: Generated from `#/components/schemas/TaskListItem/subtask_total`.
             internal var subtaskTotal: Swift.Int
             /// - Remark: Generated from `#/components/schemas/TaskListItem/subtask_done`.
@@ -6172,6 +6980,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskListItem/document_count`.
             internal var documentCount: Swift.Int?
+            /// True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. False on a done or archived task: it is not meant to remind, and reopening it brings the value back.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskListItem/has_reminder`.
+            internal var hasReminder: Swift.Bool?
             /// Creates a new `TaskListItem`.
             ///
             /// - Parameters:
@@ -6195,6 +7007,7 @@ extension Components {
             ///   - points:
             ///   - visibility:
             ///   - countdown: 1 when the task shows as a countdown.
+            ///   - isRoutine: 1 when the task is a routine (#1713).
             ///   - locked: 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///   - sortOrder: Rank in the hand order of the category, null without a rank.
             ///   - archivedAt: UTC instant with `Z`, null while the task is not filed away.
@@ -6203,10 +7016,10 @@ extension Components {
             ///   - externalSource: `caldav` for a task that lives on a CalDAV reminder list.
             ///   - externalUid:
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write tasks.
             ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
-            ///   - targetCaldavListUrl:
+            ///   - targetCaldavListUrl: Address of that list. Null unless the caller may write tasks.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seenOnServer: Bookkeeping of the sync; says nothing a client acts on.
@@ -6214,16 +7027,22 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
             ///   - rotationLastPosition: The pointer: the pool position that received the last occurrence, null before the first hand-over.
             ///   - rotationPool: Member ids in delivery order, deactivated members included, null when the task does not rotate.
             ///   - rotationNextUser: The member the next occurrence goes to, by the same rule that hands it out; null when rotation is off or no member can take it.
+            ///   - lastCompletion: On a routine: the newest completion of its series the caller may see, or null. Absent on other tasks, and in the list on a turn that is done or archived.
+            ///   - syncedList: The CalDAV reminder list a synced task comes from. Null on a task that comes from none, is not uploaded yet, or whose list was removed. Always sent; optional for clients of older servers (DECISIONS 18).
             ///   - subtaskTotal:
             ///   - subtaskDone:
             ///   - subtasks:
             ///   - documentCount: Linked documents the caller may see. Null without access to the Documents module: not told, which is not the same as 0.
+            ///   - hasReminder: True when a reminder of the caller will notify for this entry: one that is not dismissed, from the rows `GET /reminders` and `GET /reminders/all` return for it. Reminders belong to one person, so two members can get different values for the same entry. False on a done or archived task: it is not meant to remind, and reopening it brings the value back.
             internal init(
                 id: Swift.Int,
                 title: Swift.String,
@@ -6245,6 +7064,7 @@ extension Components {
                 points: Swift.Int,
                 visibility: Swift.String,
                 countdown: Swift.Int,
+                isRoutine: Swift.Int? = nil,
                 locked: Swift.Int,
                 sortOrder: Swift.Int? = nil,
                 archivedAt: Foundation.Date? = nil,
@@ -6264,16 +7084,22 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
                 rotationLastPosition: Swift.Int? = nil,
                 rotationPool: [Swift.Int]? = nil,
                 rotationNextUser: Swift.Int? = nil,
+                lastCompletion: Components.Schemas.TaskListItem.LastCompletionPayload? = nil,
+                syncedList: Components.Schemas.TaskListItem.SyncedListPayload? = nil,
                 subtaskTotal: Swift.Int,
                 subtaskDone: Swift.Int,
                 subtasks: [Components.Schemas.TaskSubtaskSummary],
-                documentCount: Swift.Int? = nil
+                documentCount: Swift.Int? = nil,
+                hasReminder: Swift.Bool? = nil
             ) {
                 self.id = id
                 self.title = title
@@ -6295,6 +7121,7 @@ extension Components {
                 self.points = points
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isRoutine = isRoutine
                 self.locked = locked
                 self.sortOrder = sortOrder
                 self.archivedAt = archivedAt
@@ -6314,16 +7141,22 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
                 self.rotationLastPosition = rotationLastPosition
                 self.rotationPool = rotationPool
                 self.rotationNextUser = rotationNextUser
+                self.lastCompletion = lastCompletion
+                self.syncedList = syncedList
                 self.subtaskTotal = subtaskTotal
                 self.subtaskDone = subtaskDone
                 self.subtasks = subtasks
                 self.documentCount = documentCount
+                self.hasReminder = hasReminder
             }
             internal enum CodingKeys: String, CodingKey {
                 case id
@@ -6346,6 +7179,7 @@ extension Components {
                 case points
                 case visibility
                 case countdown
+                case isRoutine = "is_routine"
                 case locked
                 case sortOrder = "sort_order"
                 case archivedAt = "archived_at"
@@ -6365,16 +7199,22 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
                 case rotationLastPosition = "rotation_last_position"
                 case rotationPool = "rotation_pool"
                 case rotationNextUser = "rotation_next_user"
+                case lastCompletion = "last_completion"
+                case syncedList = "synced_list"
                 case subtaskTotal = "subtask_total"
                 case subtaskDone = "subtask_done"
                 case subtasks
                 case documentCount = "document_count"
+                case hasReminder = "has_reminder"
             }
         }
         /// - Remark: Generated from `#/components/schemas/TaskListResponse`.
@@ -6727,6 +7567,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/countdown`.
             internal var countdown: Swift.Int
+            /// 1 when the task is a routine (#1713).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/is_routine`.
+            internal var isRoutine: Swift.Int?
             /// 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/locked`.
@@ -6755,6 +7599,8 @@ extension Components {
             internal var externalUid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/external_account_id`.
             internal var externalAccountId: Swift.Int?
+            /// Address of the entry on its CalDAV list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/external_object_url`.
             internal var externalObjectUrl: Swift.String?
             /// RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
@@ -6765,6 +7611,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/target_caldav_account_id`.
             internal var targetCaldavAccountId: Swift.Int?
+            /// Address of that list. Null unless the caller may write tasks.
+            ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/target_caldav_list_url`.
             internal var targetCaldavListUrl: Swift.String?
             /// Bookkeeping of the sync; says nothing a client acts on.
@@ -6793,6 +7641,18 @@ extension Components {
             internal var assignedAvatar: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/assigned_users`.
             internal var assignedUsers: [Components.Schemas.AssignedPerson]
+            /// Display name of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_name`.
+            internal var createdByName: Swift.String?
+            /// Avatar colour of `created_by`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_color`.
+            internal var createdByColor: Swift.String?
+            /// Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/created_by_avatar`.
+            internal var createdByAvatar: Swift.String?
             /// Free-form labels, distinct from the single `category`.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/tags`.
@@ -6823,6 +7683,43 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskUpdated/next_due_date`.
             internal var nextDueDate: Swift.String?
+            /// How many visible (not dismissed) reminders of other members went with the due date when this call cleared it (the server removes every reminder of a task whose `due_date` becomes null). 0 in every other case. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/reminders_removed_others`.
+            internal var remindersRemovedOthers: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/RemindersRemovedOwnPayload`.
+            internal struct RemindersRemovedOwnPayloadPayload: Codable, Hashable, Sendable {
+                /// As stored: UTC; rows from up to v2.68.0 may carry an offset. `PUT /reminders` accepts either.
+                ///
+                /// - Remark: Generated from `#/components/schemas/TaskUpdated/RemindersRemovedOwnPayload/remind_at`.
+                internal var remindAt: Swift.String
+                /// - Remark: Generated from `#/components/schemas/TaskUpdated/RemindersRemovedOwnPayload/sent`.
+                internal var sent: Swift.Bool
+                /// Creates a new `RemindersRemovedOwnPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - remindAt: As stored: UTC; rows from up to v2.68.0 may carry an offset. `PUT /reminders` accepts either.
+                ///   - sent:
+                internal init(
+                    remindAt: Swift.String,
+                    sent: Swift.Bool
+                ) {
+                    self.remindAt = remindAt
+                    self.sent = sent
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case remindAt = "remind_at"
+                    case sent
+                }
+            }
+            /// The caller's own (not dismissed) reminders that went with the due date when this call cleared it, oldest first; `sent` says whether it had already gone off. Always sent; optional for clients of older servers (DECISIONS 18). Pass them back to `PUT /reminders` (`remind_ats`, `already_sent`) to undo. Empty in every other case.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/reminders_removed_own`.
+            internal typealias RemindersRemovedOwnPayload = [Components.Schemas.TaskUpdated.RemindersRemovedOwnPayloadPayload]
+            /// The caller's own (not dismissed) reminders that went with the due date when this call cleared it, oldest first; `sent` says whether it had already gone off. Always sent; optional for clients of older servers (DECISIONS 18). Pass them back to `PUT /reminders` (`remind_ats`, `already_sent`) to undo. Empty in every other case.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskUpdated/reminders_removed_own`.
+            internal var remindersRemovedOwn: Components.Schemas.TaskUpdated.RemindersRemovedOwnPayload?
             /// Creates a new `TaskUpdated`.
             ///
             /// - Parameters:
@@ -6846,6 +7743,7 @@ extension Components {
             ///   - points:
             ///   - visibility:
             ///   - countdown: 1 when the task shows as a countdown.
+            ///   - isRoutine: 1 when the task is a routine (#1713).
             ///   - locked: 1 when the definition of the task is closed to everyone but its creator and administrators (#830).
             ///   - sortOrder: Rank in the hand order of the category, null without a rank.
             ///   - archivedAt: UTC instant with `Z`, null while the task is not filed away.
@@ -6854,10 +7752,10 @@ extension Components {
             ///   - externalSource: `caldav` for a task that lives on a CalDAV reminder list.
             ///   - externalUid:
             ///   - externalAccountId:
-            ///   - externalObjectUrl:
+            ///   - externalObjectUrl: Address of the entry on its CalDAV list. Null unless the caller may write tasks.
             ///   - externalRrule: RRULE of a series another app owns (iOS Reminders, Tasks.org), as that app wrote it; null otherwise. A rule Yuvomi can follow also arrives as `is_recurring`/`recurrence_rule`, and ticking the task off then moves the series on in that app. Otherwise ticking it off answers 409 `task_foreign_series` (#2506, #2515).
             ///   - targetCaldavAccountId: The reminder list a local task is sent to.
-            ///   - targetCaldavListUrl:
+            ///   - targetCaldavListUrl: Address of that list. Null unless the caller may write tasks.
             ///   - outboundDirty: Bookkeeping of the sync; says nothing a client acts on.
             ///   - outboundAttempts: Bookkeeping of the sync; says nothing a client acts on.
             ///   - seenOnServer: Bookkeeping of the sync; says nothing a client acts on.
@@ -6865,6 +7763,9 @@ extension Components {
             ///   - assignedColor: Colour of `assigned_to`.
             ///   - assignedAvatar: Picture of `assigned_to`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - assignedUsers:
+            ///   - createdByName: Display name of `created_by`.
+            ///   - createdByColor: Avatar colour of `created_by`.
+            ///   - createdByAvatar: Picture of `created_by`. A cookie session gets a path (`/api/v1/people/{id}/avatar?v=...`), an API token or a device credential a data URL. Null without a picture.
             ///   - tags: Free-form labels, distinct from the single `category`.
             ///   - rotationMode: Rotation of a recurring series (#1763): `round_robin` hands every follow-up instance to the next member of `rotation_pool` in a fixed order, null without rotation.
             ///   - rotationLastUser: Informational: the member the pointer names. The order reads `rotation_last_position`, never this field.
@@ -6873,6 +7774,8 @@ extension Components {
             ///   - rotationNextUser: The member the next occurrence goes to, by the same rule that hands it out; null when rotation is off or no member can take it.
             ///   - subtasks:
             ///   - nextDueDate: `YYYY-MM-DD` of the next occurrence the caller can see when this call moved a recurring task into `done`, null in every other case.
+            ///   - remindersRemovedOthers: How many visible (not dismissed) reminders of other members went with the due date when this call cleared it (the server removes every reminder of a task whose `due_date` becomes null). 0 in every other case. Always sent; optional for clients of older servers (DECISIONS 18).
+            ///   - remindersRemovedOwn: The caller's own (not dismissed) reminders that went with the due date when this call cleared it, oldest first; `sent` says whether it had already gone off. Always sent; optional for clients of older servers (DECISIONS 18). Pass them back to `PUT /reminders` (`remind_ats`, `already_sent`) to undo. Empty in every other case.
             internal init(
                 id: Swift.Int,
                 title: Swift.String,
@@ -6894,6 +7797,7 @@ extension Components {
                 points: Swift.Int,
                 visibility: Swift.String,
                 countdown: Swift.Int,
+                isRoutine: Swift.Int? = nil,
                 locked: Swift.Int,
                 sortOrder: Swift.Int? = nil,
                 archivedAt: Foundation.Date? = nil,
@@ -6913,6 +7817,9 @@ extension Components {
                 assignedColor: Swift.String? = nil,
                 assignedAvatar: Swift.String? = nil,
                 assignedUsers: [Components.Schemas.AssignedPerson],
+                createdByName: Swift.String? = nil,
+                createdByColor: Swift.String? = nil,
+                createdByAvatar: Swift.String? = nil,
                 tags: [Swift.String],
                 rotationMode: Swift.String? = nil,
                 rotationLastUser: Swift.Int? = nil,
@@ -6920,7 +7827,9 @@ extension Components {
                 rotationPool: [Swift.Int]? = nil,
                 rotationNextUser: Swift.Int? = nil,
                 subtasks: [Components.Schemas.Task],
-                nextDueDate: Swift.String? = nil
+                nextDueDate: Swift.String? = nil,
+                remindersRemovedOthers: Swift.Int? = nil,
+                remindersRemovedOwn: Components.Schemas.TaskUpdated.RemindersRemovedOwnPayload? = nil
             ) {
                 self.id = id
                 self.title = title
@@ -6942,6 +7851,7 @@ extension Components {
                 self.points = points
                 self.visibility = visibility
                 self.countdown = countdown
+                self.isRoutine = isRoutine
                 self.locked = locked
                 self.sortOrder = sortOrder
                 self.archivedAt = archivedAt
@@ -6961,6 +7871,9 @@ extension Components {
                 self.assignedColor = assignedColor
                 self.assignedAvatar = assignedAvatar
                 self.assignedUsers = assignedUsers
+                self.createdByName = createdByName
+                self.createdByColor = createdByColor
+                self.createdByAvatar = createdByAvatar
                 self.tags = tags
                 self.rotationMode = rotationMode
                 self.rotationLastUser = rotationLastUser
@@ -6969,6 +7882,8 @@ extension Components {
                 self.rotationNextUser = rotationNextUser
                 self.subtasks = subtasks
                 self.nextDueDate = nextDueDate
+                self.remindersRemovedOthers = remindersRemovedOthers
+                self.remindersRemovedOwn = remindersRemovedOwn
             }
             internal enum CodingKeys: String, CodingKey {
                 case id
@@ -6991,6 +7906,7 @@ extension Components {
                 case points
                 case visibility
                 case countdown
+                case isRoutine = "is_routine"
                 case locked
                 case sortOrder = "sort_order"
                 case archivedAt = "archived_at"
@@ -7010,6 +7926,9 @@ extension Components {
                 case assignedColor = "assigned_color"
                 case assignedAvatar = "assigned_avatar"
                 case assignedUsers = "assigned_users"
+                case createdByName = "created_by_name"
+                case createdByColor = "created_by_color"
+                case createdByAvatar = "created_by_avatar"
                 case tags
                 case rotationMode = "rotation_mode"
                 case rotationLastUser = "rotation_last_user"
@@ -7018,6 +7937,8 @@ extension Components {
                 case rotationNextUser = "rotation_next_user"
                 case subtasks
                 case nextDueDate = "next_due_date"
+                case remindersRemovedOthers = "reminders_removed_others"
+                case remindersRemovedOwn = "reminders_removed_own"
             }
         }
         /// - Remark: Generated from `#/components/schemas/TaskUpdatedResponse`.
@@ -7186,11 +8107,15 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/UpcomingReminder/prevention_subject_name`.
             internal var preventionSubjectName: Swift.String?
+            /// Only set on `meal` reminders: the short note shown with it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpcomingReminder/note`.
+            internal var note: Swift.String?
             /// Only on `shopping_move_returned`.
             ///
             /// - Remark: Generated from `#/components/schemas/UpcomingReminder/move_notice`.
             internal var moveNotice: Components.Schemas.ReminderMoveNotice?
-            /// Only on `shopping_move_returned`, while the list still exists.
+            /// On `shopping_move_returned` (while the list still exists) and on `meal` (`/meals?open=<id>&date=<day of the meal>`).
             ///
             /// - Remark: Generated from `#/components/schemas/UpcomingReminder/target_url`.
             internal var targetUrl: Swift.String?
@@ -7214,8 +8139,9 @@ extension Components {
             ///   - cycleAnchorKind: On `cycle_period`: whether this is the caller's own cycle or one passed on to a partner.
             ///   - cycleOwnerName: Only on a `partner_period` row.
             ///   - preventionSubjectName: Only on an inherited `health_prevention_due` row.
+            ///   - note: Only set on `meal` reminders: the short note shown with it.
             ///   - moveNotice: Only on `shopping_move_returned`.
-            ///   - targetUrl: Only on `shopping_move_returned`, while the list still exists.
+            ///   - targetUrl: On `shopping_move_returned` (while the list still exists) and on `meal` (`/meals?open=<id>&date=<day of the meal>`).
             ///   - firesAt: The moment the reminder fires, in UTC with `Z`, whole seconds.
             internal init(
                 id: Swift.Int,
@@ -7231,6 +8157,7 @@ extension Components {
                 cycleAnchorKind: Swift.String? = nil,
                 cycleOwnerName: Swift.String? = nil,
                 preventionSubjectName: Swift.String? = nil,
+                note: Swift.String? = nil,
                 moveNotice: Components.Schemas.ReminderMoveNotice? = nil,
                 targetUrl: Swift.String? = nil,
                 firesAt: Foundation.Date
@@ -7248,6 +8175,7 @@ extension Components {
                 self.cycleAnchorKind = cycleAnchorKind
                 self.cycleOwnerName = cycleOwnerName
                 self.preventionSubjectName = preventionSubjectName
+                self.note = note
                 self.moveNotice = moveNotice
                 self.targetUrl = targetUrl
                 self.firesAt = firesAt
@@ -7266,6 +8194,7 @@ extension Components {
                 case cycleAnchorKind = "cycle_anchor_kind"
                 case cycleOwnerName = "cycle_owner_name"
                 case preventionSubjectName = "prevention_subject_name"
+                case note
                 case moveNotice = "move_notice"
                 case targetUrl = "target_url"
                 case firesAt = "fires_at"
